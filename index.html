@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1</title>
+    <title>Pecera Volatil 1 - 6 Niveles Verticales</title>
     <style>
         body { 
             margin: 0; 
@@ -71,7 +71,6 @@
         button:hover { background: #0052cc; transform: translateY(-1px); }
         button:active { transform: translateY(1px); }
         
-        /* Etiquetas DENTRO de los cubos, sin fondo ni borde */
         .label {
             color: #ffffff;
             font-family: 'Courier New', monospace;
@@ -79,7 +78,6 @@
             font-weight: bold;
             text-shadow: 0 0 6px #000000, 0 0 3px #000000;
             pointer-events: none;
-            /* Sin background ni border */
         }
 
         #info {
@@ -94,13 +92,48 @@
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255,255,255,0.1);
         }
+        
+        #leyenda {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: white;
+            background: rgba(0,0,0,0.6);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .color-item {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+        }
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 8px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
     </style>
 </head>
 <body>
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        Arrastra para rotar | Pellizca/Scroll para zoom
+        6 Niveles Verticales | Arrastra para rotar | Pellizca/Scroll para zoom
+    </div>
+    
+    <div id="leyenda">
+        <strong>Niveles (de arriba a abajo):</strong>
+        <div class="color-item"><div class="color-box" style="background: #0066ff;"></div>L1 - Azul (Superficie)</div>
+        <div class="color-item"><div class="color-box" style="background: #00cc66;"></div>L2 - Verde</div>
+        <div class="color-item"><div class="color-box" style="background: #ffcc00;"></div>L3 - Amarillo</div>
+        <div class="color-item"><div class="color-box" style="background: #ff6600;"></div>L4 - Naranja</div>
+        <div class="color-item"><div class="color-box" style="background: #ff0000;"></div>L5 - Rojo</div>
+        <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 - Violeta (Profundo)</div>
     </div>
 
     <div id="controls">
@@ -120,8 +153,11 @@
             <option value="L1">L1</option>
             <option value="L2">L2</option>
             <option value="L3">L3</option>
+            <option value="L4">L4</option>
+            <option value="L5">L5</option>
+            <option value="L6">L6</option>
         </select>
-        <button id="actionBtn">Ocupar</button>
+        <button id="actionBtn">Atacar</button>
     </div>
 
     <div id="canvas-container"></div>
@@ -144,7 +180,7 @@
         const scene = new THREE.Scene();
 
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(6, 6, 8);
+        camera.position.set(8, 12, 10); // Ajustado para ver estructura vertical
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -161,8 +197,8 @@
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.05;
-        controls.minDistance = 3;
-        controls.maxDistance = 20;
+        controls.minDistance = 5;
+        controls.maxDistance = 30;
 
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
         scene.add(ambientLight);
@@ -178,11 +214,22 @@
         const cubos = [];
         const letras = ['A', 'B', 'C'];
         const espaciado = 1.3;
-        const offset = (3 - 1) * espaciado / 2;
+        
+        const coloresPorNivel = [
+            0x0066ff, // L1 - Azul
+            0x00cc66, // L2 - Verde
+            0xffcc00, // L3 - Amarillo
+            0xff6600, // L4 - Naranja
+            0xff0000, // L5 - Rojo
+            0x9900cc  // L6 - Violeta
+        ];
+        
+        const offsetX = (3 - 1) * espaciado / 2;
+        const offsetY = (6 - 1) * espaciado / 2; // 6 niveles en Y
+        const offsetZ = (3 - 1) * espaciado / 2;
 
         const geometria = new THREE.BoxGeometry(1, 1, 1);
         
-        // Material VACÍO: Blanco con más transparencia (efecto burbuja)
         const materialVacio = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
             transparent: true,
@@ -193,44 +240,49 @@
             thickness: 0.5
         });
 
-        // Material OCUPADO: Azul más sólido
-        const materialOcupado = new THREE.MeshPhysicalMaterial({
-            color: 0x0066ff,
-            transparent: true,
-            opacity: 0.85,
-            roughness: 0.1,
-            metalness: 0.3,
-            transmission: 0.1,
-            thickness: 1
-        });
-
-        for (let z = 0; z < 3; z++) {
+        // Crear 54 cubos (3x3x6) - NIVELES APILADOS VERTICALMENTE
+        for (let nivel = 0; nivel < 6; nivel++) {
             for (let y = 0; y < 3; y++) {
                 for (let x = 0; x < 3; x++) {
                     const cubo = new THREE.Mesh(geometria, materialVacio.clone());
                     
+                    // MAPEO CORREGIDO:
+                    // - X (letras A,B,C) → eje X de Three.js
+                    // - Y (números 1,2,3) → eje Z de Three.js (profundidad)
+                    // - Nivel L1-L6 → eje Y de Three.js (vertical)
                     cubo.position.set(
-                        x * espaciado - offset,
-                        y * espaciado - offset,
-                        z * espaciado - offset
+                        x * espaciado - offsetX,
+                        (5 - nivel) * espaciado - offsetY, // Invertido para que L1 esté arriba
+                        y * espaciado - offsetZ
                     );
 
                     const coordX = letras[x];
                     const coordY = y + 1;
-                    const coordZ = `L${z + 1}`;
+                    const coordZ = `L${nivel + 1}`;
                     const coordenadaCompleta = `${coordX},${coordY},${coordZ}`;
+
+                    const materialOcupadoNivel = new THREE.MeshPhysicalMaterial({
+                        color: coloresPorNivel[nivel],
+                        transparent: true,
+                        opacity: 0.85,
+                        roughness: 0.1,
+                        metalness: 0.3,
+                        transmission: 0.1,
+                        thickness: 1
+                    });
 
                     cubo.userData = {
                         coordenada: coordenadaCompleta,
-                        estado: 'vacio'
+                        estado: 'vacio',
+                        nivel: nivel + 1,
+                        materialOcupado: materialOcupadoNivel
                     };
 
-                    // Etiqueta DENTRO del cubo (centro)
                     const div = document.createElement('div');
                     div.className = 'label';
                     div.textContent = coordenadaCompleta;
                     const etiqueta = new CSS2DObject(div);
-                    etiqueta.position.set(0, 0, 0); // Centro del cubo
+                    etiqueta.position.set(0, 0, 0);
                     cubo.add(etiqueta);
 
                     scene.add(cubo);
@@ -250,23 +302,23 @@
 
             if (cuboObjetivo) {
                 if (cuboObjetivo.userData.estado === 'vacio') {
-                    cuboObjetivo.material = materialOcupado;
+                    cuboObjetivo.material = cuboObjetivo.userData.materialOcupado;
                     cuboObjetivo.userData.estado = 'ocupado';
                     btn.textContent = "Liberar";
                     btn.style.background = "#ff3333";
+                    console.log(`💥 ¡Impacto en ${valor}! Nivel ${cuboObjetivo.userData.nivel}`);
                 } else {
                     cuboObjetivo.material = materialVacio;
                     cuboObjetivo.userData.estado = 'vacio';
-                    btn.textContent = "Ocupar";
+                    btn.textContent = "Atacar";
                     btn.style.background = "#0066ff";
+                    console.log(`🔄 Casilla ${valor} liberada.`);
                 }
                 
                 cuboObjetivo.scale.set(1.15, 1.15, 1.15);
                 setTimeout(() => {
                     cuboObjetivo.scale.set(1, 1, 1);
                 }, 200);
-                
-                console.log(`✅ Casilla ${valor} cambiada a estado: ${cuboObjetivo.userData.estado}`);
             }
         }
 
