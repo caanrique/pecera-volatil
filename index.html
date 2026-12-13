@@ -9,57 +9,77 @@
             margin: 0; 
             overflow: hidden; 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); /* Fondo tipo océano */
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
         }
         #canvas-container { width: 100vw; height: 100vh; }
         
-        /* Panel de control flotante */
         #controls {
             position: absolute;
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             padding: 15px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             display: flex;
-            gap: 10px;
+            flex-wrap: wrap;
+            gap: 8px;
             align-items: center;
+            justify-content: center;
             z-index: 10;
+            max-width: 90vw;
         }
-        input {
-            padding: 10px;
+        
+        select {
+            padding: 12px 8px;
             border: 2px solid #2c5364;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 16px;
-            text-transform: uppercase;
-            width: 120px;
+            font-weight: bold;
+            color: #2c5364;
+            background-color: #f0f4f8;
+            cursor: pointer;
+            outline: none;
+            min-width: 50px;
             text-align: center;
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%232c5364%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px auto;
+            padding-right: 25px;
         }
+        select:focus {
+            border-color: #0066ff;
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.2);
+        }
+
         button {
-            padding: 10px 20px;
-            background: #2c5364;
+            padding: 12px 20px;
+            background: #0066ff;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
-        button:hover { background: #1a3340; }
+        button:hover { background: #0052cc; transform: translateY(-1px); }
+        button:active { transform: translateY(1px); }
         
-        /* Estilo de las etiquetas flotantes */
+        /* Etiquetas DENTRO de los cubos, sin fondo ni borde */
         .label {
             color: #ffffff;
-            font-family: monospace;
-            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
             font-weight: bold;
-            text-shadow: 0 0 3px #000000;
-            pointer-events: none; /* Permite hacer clic a través de la etiqueta */
-            background: rgba(0, 0, 0, 0.4);
-            padding: 2px 6px;
-            border-radius: 4px;
+            text-shadow: 0 0 6px #000000, 0 0 3px #000000;
+            pointer-events: none;
+            /* Sin background ni border */
         }
 
         #info {
@@ -67,10 +87,12 @@
             top: 10px;
             left: 10px;
             color: white;
-            background: rgba(0,0,0,0.5);
-            padding: 10px;
+            background: rgba(0,0,0,0.6);
+            padding: 12px;
             border-radius: 8px;
             font-size: 14px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
         }
     </style>
 </head>
@@ -78,18 +100,32 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        Arrastra para rotar | Scroll para zoom<br>
-        Formato: Letra,Numero,LNumero (ej: B,2,L2)
+        Arrastra para rotar | Pellizca/Scroll para zoom
     </div>
 
     <div id="controls">
-        <input type="text" id="coordInput" placeholder="B,2,L2" maxlength="7">
-        <button id="fillBtn">Ocupar Casilla</button>
+        <select id="selectX">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+        </select>
+        <span style="font-weight:bold; color:#2c5364;">,</span>
+        <select id="selectY">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+        </select>
+        <span style="font-weight:bold; color:#2c5364;">,</span>
+        <select id="selectZ">
+            <option value="L1">L1</option>
+            <option value="L2">L2</option>
+            <option value="L3">L3</option>
+        </select>
+        <button id="actionBtn">Ocupar</button>
     </div>
 
     <div id="canvas-container"></div>
 
-    <!-- Importmap para usar módulos de Three.js directamente desde CDN -->
     <script type="importmap">
         {
             "imports": {
@@ -104,7 +140,6 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-        // 1. Configuración básica
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
 
@@ -116,22 +151,19 @@
         renderer.setPixelRatio(window.devicePixelRatio);
         container.appendChild(renderer.domElement);
 
-        // Renderizador para las etiquetas de texto HTML flotantes
         const labelRenderer = new CSS2DRenderer();
         labelRenderer.setSize(window.innerWidth, window.innerHeight);
         labelRenderer.domElement.style.position = 'absolute';
         labelRenderer.domElement.style.top = '0px';
-        labelRenderer.domElement.style.pointerEvents = 'none'; // Permite interactuar con el 3D debajo
+        labelRenderer.domElement.style.pointerEvents = 'none';
         container.appendChild(labelRenderer.domElement);
 
-        // Controles de órbita (rotar y zoom)
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.05;
         controls.minDistance = 3;
         controls.maxDistance = 20;
 
-        // 2. Iluminación (para que se vea bonito y con volumen)
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
         scene.add(ambientLight);
 
@@ -143,26 +175,25 @@
         backLight.position.set(-5, -5, -5);
         scene.add(backLight);
 
-        // 3. Creación de la malla 3x3x3 (27 cubos)
         const cubos = [];
         const letras = ['A', 'B', 'C'];
-        const espaciado = 1.3; // Espacio entre cubos
-        const offset = (3 - 1) * espaciado / 2; // Para centrar la malla en (0,0,0)
+        const espaciado = 1.3;
+        const offset = (3 - 1) * espaciado / 2;
 
         const geometria = new THREE.BoxGeometry(1, 1, 1);
         
-        // Material inicial: Rojo, semitransparente (estado "vacío")
+        // Material VACÍO: Blanco con más transparencia (efecto burbuja)
         const materialVacio = new THREE.MeshPhysicalMaterial({
-            color: 0xff3333,
+            color: 0xffffff,
             transparent: true,
-            opacity: 0.6,
-            roughness: 0.2,
-            metalness: 0.1,
-            transmission: 0.2, // Efecto vidrio
-            thickness: 1
+            opacity: 0.25,
+            roughness: 0.1,
+            metalness: 0.0,
+            transmission: 0.6,
+            thickness: 0.5
         });
 
-        // Material ocupado: Azul, más sólido
+        // Material OCUPADO: Azul más sólido
         const materialOcupado = new THREE.MeshPhysicalMaterial({
             color: 0x0066ff,
             transparent: true,
@@ -178,31 +209,28 @@
                 for (let x = 0; x < 3; x++) {
                     const cubo = new THREE.Mesh(geometria, materialVacio.clone());
                     
-                    // Posicionar centrado
                     cubo.position.set(
                         x * espaciado - offset,
                         y * espaciado - offset,
                         z * espaciado - offset
                     );
 
-                    // Generar coordenadas: Eje X=Letra, Eje Y=Numero, Eje Z=L+Numero
                     const coordX = letras[x];
                     const coordY = y + 1;
                     const coordZ = `L${z + 1}`;
                     const coordenadaCompleta = `${coordX},${coordY},${coordZ}`;
 
-                    // Guardar datos en el cubo para identificarlo luego
                     cubo.userData = {
                         coordenada: coordenadaCompleta,
                         estado: 'vacio'
                     };
 
-                    // Crear etiqueta flotante
+                    // Etiqueta DENTRO del cubo (centro)
                     const div = document.createElement('div');
                     div.className = 'label';
                     div.textContent = coordenadaCompleta;
                     const etiqueta = new CSS2DObject(div);
-                    etiqueta.position.set(0, 0.6, 0); // Un poco por encima del cubo
+                    etiqueta.position.set(0, 0, 0); // Centro del cubo
                     cubo.add(etiqueta);
 
                     scene.add(cubo);
@@ -211,52 +239,39 @@
             }
         }
 
-        // 4. Lógica de interacción (Input)
-        const input = document.getElementById('coordInput');
-        const btn = document.getElementById('fillBtn');
+        const selectX = document.getElementById('selectX');
+        const selectY = document.getElementById('selectY');
+        const selectZ = document.getElementById('selectZ');
+        const btn = document.getElementById('actionBtn');
 
         function procesarCoordenada() {
-            // Limpiar espacios y hacer mayúsculas
-            let valor = input.value.replace(/\s+/g, '').toUpperCase();
-            
-            // Validar formato básico (ej: B,2,L2)
-            const regex = /^[A-C],[1-3],L[1-3]$/;
-            
-            if (!regex.test(valor)) {
-                alert('Formato inválido. Usa: Letra,Numero,LNumero (ej: B,2,L2)');
-                return;
-            }
-
+            const valor = `${selectX.value},${selectY.value},${selectZ.value}`;
             const cuboObjetivo = cubos.find(c => c.userData.coordenada === valor);
 
             if (cuboObjetivo) {
                 if (cuboObjetivo.userData.estado === 'vacio') {
-                    // Cambiar a azul (ocupado)
                     cuboObjetivo.material = materialOcupado;
                     cuboObjetivo.userData.estado = 'ocupado';
-                    
-                    // Efecto visual de "pop"
-                    cuboObjetivo.scale.set(1.1, 1.1, 1.1);
-                    setTimeout(() => {
-                        cuboObjetivo.scale.set(1, 1, 1);
-                    }, 200);
-                    
-                    input.value = '';
-                    console.log(`✅ Casilla ${valor} ocupada exitosamente.`);
+                    btn.textContent = "Liberar";
+                    btn.style.background = "#ff3333";
                 } else {
-                    alert(`La casilla ${valor} ya está ocupada (azul).`);
+                    cuboObjetivo.material = materialVacio;
+                    cuboObjetivo.userData.estado = 'vacio';
+                    btn.textContent = "Ocupar";
+                    btn.style.background = "#0066ff";
                 }
-            } else {
-                alert('Coordenada no encontrada en la malla.');
+                
+                cuboObjetivo.scale.set(1.15, 1.15, 1.15);
+                setTimeout(() => {
+                    cuboObjetivo.scale.set(1, 1, 1);
+                }, 200);
+                
+                console.log(`✅ Casilla ${valor} cambiada a estado: ${cuboObjetivo.userData.estado}`);
             }
         }
 
         btn.addEventListener('click', procesarCoordenada);
-        input.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') procesarCoordenada();
-        });
 
-        // 5. Ajuste de ventana (responsive)
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
@@ -264,7 +279,6 @@
             labelRenderer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        // 6. Bucle de animación
         function animate() {
             requestAnimationFrame(animate);
             controls.update();
