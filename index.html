@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pecera Volatil 1</title>
+    <style>
+        body { 
+            margin: 0; 
+            overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); /* Fondo tipo océano */
+        }
+        #canvas-container { width: 100vw; height: 100vh; }
+        
+        /* Panel de control flotante */
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 10;
+        }
+        input {
+            padding: 10px;
+            border: 2px solid #2c5364;
+            border-radius: 6px;
+            font-size: 16px;
+            text-transform: uppercase;
+            width: 120px;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            background: #2c5364;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover { background: #1a3340; }
+        
+        /* Estilo de las etiquetas flotantes */
+        .label {
+            color: #ffffff;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 0 0 3px #000000;
+            pointer-events: none; /* Permite hacer clic a través de la etiqueta */
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background: rgba(0,0,0,0.5);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info">
+        🐠 <strong>Pecera Volatil 1</strong><br>
+        Arrastra para rotar | Scroll para zoom<br>
+        Formato: Letra,Numero,LNumero (ej: B,2,L2)
+    </div>
+
+    <div id="controls">
+        <input type="text" id="coordInput" placeholder="B,2,L2" maxlength="7">
+        <button id="fillBtn">Ocupar Casilla</button>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Importmap para usar módulos de Three.js directamente desde CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // 1. Configuración básica
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(6, 6, 8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Renderizador para las etiquetas de texto HTML flotantes
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none'; // Permite interactuar con el 3D debajo
+        container.appendChild(labelRenderer.domElement);
+
+        // Controles de órbita (rotar y zoom)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 3;
+        controls.maxDistance = 20;
+
+        // 2. Iluminación (para que se vea bonito y con volumen)
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+        
+        const backLight = new THREE.DirectionalLight(0x44aaff, 0.5);
+        backLight.position.set(-5, -5, -5);
+        scene.add(backLight);
+
+        // 3. Creación de la malla 3x3x3 (27 cubos)
+        const cubos = [];
+        const letras = ['A', 'B', 'C'];
+        const espaciado = 1.3; // Espacio entre cubos
+        const offset = (3 - 1) * espaciado / 2; // Para centrar la malla en (0,0,0)
+
+        const geometria = new THREE.BoxGeometry(1, 1, 1);
+        
+        // Material inicial: Rojo, semitransparente (estado "vacío")
+        const materialVacio = new THREE.MeshPhysicalMaterial({
+            color: 0xff3333,
+            transparent: true,
+            opacity: 0.6,
+            roughness: 0.2,
+            metalness: 0.1,
+            transmission: 0.2, // Efecto vidrio
+            thickness: 1
+        });
+
+        // Material ocupado: Azul, más sólido
+        const materialOcupado = new THREE.MeshPhysicalMaterial({
+            color: 0x0066ff,
+            transparent: true,
+            opacity: 0.85,
+            roughness: 0.1,
+            metalness: 0.3,
+            transmission: 0.1,
+            thickness: 1
+        });
+
+        for (let z = 0; z < 3; z++) {
+            for (let y = 0; y < 3; y++) {
+                for (let x = 0; x < 3; x++) {
+                    const cubo = new THREE.Mesh(geometria, materialVacio.clone());
+                    
+                    // Posicionar centrado
+                    cubo.position.set(
+                        x * espaciado - offset,
+                        y * espaciado - offset,
+                        z * espaciado - offset
+                    );
+
+                    // Generar coordenadas: Eje X=Letra, Eje Y=Numero, Eje Z=L+Numero
+                    const coordX = letras[x];
+                    const coordY = y + 1;
+                    const coordZ = `L${z + 1}`;
+                    const coordenadaCompleta = `${coordX},${coordY},${coordZ}`;
+
+                    // Guardar datos en el cubo para identificarlo luego
+                    cubo.userData = {
+                        coordenada: coordenadaCompleta,
+                        estado: 'vacio'
+                    };
+
+                    // Crear etiqueta flotante
+                    const div = document.createElement('div');
+                    div.className = 'label';
+                    div.textContent = coordenadaCompleta;
+                    const etiqueta = new CSS2DObject(div);
+                    etiqueta.position.set(0, 0.6, 0); // Un poco por encima del cubo
+                    cubo.add(etiqueta);
+
+                    scene.add(cubo);
+                    cubos.push(cubo);
+                }
+            }
+        }
+
+        // 4. Lógica de interacción (Input)
+        const input = document.getElementById('coordInput');
+        const btn = document.getElementById('fillBtn');
+
+        function procesarCoordenada() {
+            // Limpiar espacios y hacer mayúsculas
+            let valor = input.value.replace(/\s+/g, '').toUpperCase();
+            
+            // Validar formato básico (ej: B,2,L2)
+            const regex = /^[A-C],[1-3],L[1-3]$/;
+            
+            if (!regex.test(valor)) {
+                alert('Formato inválido. Usa: Letra,Numero,LNumero (ej: B,2,L2)');
+                return;
+            }
+
+            const cuboObjetivo = cubos.find(c => c.userData.coordenada === valor);
+
+            if (cuboObjetivo) {
+                if (cuboObjetivo.userData.estado === 'vacio') {
+                    // Cambiar a azul (ocupado)
+                    cuboObjetivo.material = materialOcupado;
+                    cuboObjetivo.userData.estado = 'ocupado';
+                    
+                    // Efecto visual de "pop"
+                    cuboObjetivo.scale.set(1.1, 1.1, 1.1);
+                    setTimeout(() => {
+                        cuboObjetivo.scale.set(1, 1, 1);
+                    }, 200);
+                    
+                    input.value = '';
+                    console.log(`✅ Casilla ${valor} ocupada exitosamente.`);
+                } else {
+                    alert(`La casilla ${valor} ya está ocupada (azul).`);
+                }
+            } else {
+                alert('Coordenada no encontrada en la malla.');
+            }
+        }
+
+        btn.addEventListener('click', procesarCoordenada);
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') procesarCoordenada();
+        });
+
+        // 5. Ajuste de ventana (responsive)
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 6. Bucle de animación
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
