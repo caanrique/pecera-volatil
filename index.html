@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - Interfaz Minimalista</title>
+    <title>Pecera Volatil 1 - Confirmar Colocación</title>
     <style>
         body { 
             margin: 0; 
@@ -13,7 +13,6 @@
         }
         #canvas-container { width: 100vw; height: 100vh; }
         
-        /* Controles de esferas arrastrables - AHORA MÁS COMPACTOS */
         #sphere-controls {
             position: absolute;
             top: 90px;
@@ -24,7 +23,6 @@
             z-index: 10;
         }
         
-        /* Esfera con el valor DENTRO */
         .sphere {
             width: 50px;
             height: 50px;
@@ -50,7 +48,6 @@
             transform: scale(0.95);
         }
         
-        /* Toggle de niveles - AHORA MÁS PEQUEÑOS */
         #level-toggles {
             position: absolute;
             top: 90px;
@@ -77,7 +74,100 @@
             transform: scale(0.7);
         }
         
-        /* Botón de acción */
+        #mode-panel {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .mode-btn {
+            padding: 10px 16px;
+            background: #e0e0e0;
+            color: #333;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            background: #0066ff;
+            color: white;
+        }
+        
+        /* Botón de confirmar (check) */
+        #confirm-btn {
+            width: 40px;
+            height: 40px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        #confirm-btn.visible {
+            display: flex;
+        }
+        #confirm-btn:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+        #confirm-btn:active {
+            transform: scale(0.95);
+        }
+        
+        #placement-panel {
+            position: absolute;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            gap: 10px;
+            align-items: center;
+            z-index: 10;
+        }
+        #placement-panel.visible {
+            display: flex;
+        }
+        
+        .option-btn {
+            padding: 8px 14px;
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-btn.active {
+            background: #0066ff;
+            color: white;
+            border-color: #0066ff;
+        }
+        
         #action-btn {
             position: absolute;
             bottom: 30px;
@@ -93,9 +183,24 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             z-index: 10;
+            transition: all 0.2s;
         }
         #action-btn:active {
             transform: translateX(-50%) translateY(2px);
+        }
+        #action-btn.error {
+            background: #ff3333;
+            animation: shake 0.4s;
+        }
+        #action-btn.invalid {
+            background: #999;
+            cursor: not-allowed;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%); }
+            25% { transform: translateX(-52%); }
+            75% { transform: translateX(-48%); }
         }
         
         .label {
@@ -147,13 +252,57 @@
             margin-right: 6px;
             border: 1px solid rgba(255,255,255,0.3);
         }
+        
+        #notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        #notification.visible {
+            opacity: 1;
+        }
+        
+        #status-indicator {
+            position: absolute;
+            bottom: 200px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 10;
+            display: none;
+        }
+        #status-indicator.visible {
+            display: block;
+        }
+        #status-indicator.valid {
+            background: rgba(0, 204, 102, 0.9);
+        }
+        #status-indicator.invalid {
+            background: rgba(255, 51, 51, 0.9);
+        }
     </style>
 </head>
 <body>
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        6×4×6 | Arrastra esferas | Zoom para etiquetas
+        6×4×6 | Preview en gris, confirmar para colocar
     </div>
     
     <div id="leyenda">
@@ -166,14 +315,12 @@
         <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 Violeta</div>
     </div>
 
-    <!-- Controles de esferas - AHORA SOLO LAS ESFERAS CON EL VALOR DENTRO -->
     <div id="sphere-controls">
         <div class="sphere" id="sphereX" data-axis="X">A</div>
         <div class="sphere" id="sphereY" data-axis="Y">1</div>
         <div class="sphere" id="sphereZ" data-axis="Z">L1</div>
     </div>
 
-    <!-- Toggle de niveles - AHORA MÁS PEQUEÑOS -->
     <div id="level-toggles">
         <div class="level-toggle" data-level="1" style="background: #0066ff;"></div>
         <div class="level-toggle" data-level="2" style="background: #00cc66;"></div>
@@ -183,7 +330,26 @@
         <div class="level-toggle" data-level="6" style="background: #9900cc;"></div>
     </div>
 
+    <div id="mode-panel">
+        <button class="mode-btn active" id="mode-attack">Atacar</button>
+        <button class="mode-btn" id="mode-place">Colocar Nave</button>
+        <button id="confirm-btn" title="Confirmar y volver a modo Atacar">✓</button>
+    </div>
+
+    <div id="placement-panel">
+        <span style="font-weight:bold; color:#333; font-size:13px;">Tamaño:</span>
+        <button class="option-btn active" data-size="2">2</button>
+        <button class="option-btn" data-size="3">3</button>
+        <span style="font-weight:bold; color:#333; font-size:13px; margin-left:10px;">Dirección:</span>
+        <button class="option-btn active" data-direction="X">X →</button>
+        <button class="option-btn" data-direction="Z">Z ↓</button>
+    </div>
+
     <button id="action-btn">Atacar</button>
+
+    <div id="status-indicator"></div>
+
+    <div id="notification"></div>
 
     <div id="canvas-container"></div>
 
@@ -236,7 +402,6 @@
         backLight.position.set(-5, -5, -5);
         scene.add(backLight);
 
-        // Configuración de la malla 6×4×6
         const DIMENSION_X = 6;
         const DIMENSION_Y = 4;
         const DIMENSION_Z = 6;
@@ -266,7 +431,16 @@
             thickness: 0.5
         });
 
-        // Crear 144 cubos (6×4×6)
+        const materialPreview = new THREE.MeshPhysicalMaterial({
+            color: 0x888888,
+            transparent: true,
+            opacity: 0.5,
+            roughness: 0.3,
+            metalness: 0.1,
+            transmission: 0.2,
+            thickness: 0.5
+        });
+
         for (let nivel = 0; nivel < DIMENSION_Z; nivel++) {
             for (let y = 0; y < DIMENSION_Y; y++) {
                 for (let x = 0; x < DIMENSION_X; x++) {
@@ -297,7 +471,11 @@
                         coordenada: coordenadaCompleta,
                         estado: 'vacio',
                         nivel: nivel + 1,
-                        materialOcupado: materialOcupadoNivel
+                        materialOcupado: materialOcupadoNivel,
+                        materialOriginal: materialVacio.clone(),
+                        x: x,
+                        y: y,
+                        z: nivel
                     };
 
                     const div = document.createElement('div');
@@ -314,7 +492,6 @@
             }
         }
 
-        // Sistema de esferas arrastrables - AHORA EL VALOR SE MUESTRA DENTRO DE LA ESFERA
         const valores = {
             X: { actual: 0, opciones: letras, esfera: document.getElementById('sphereX') },
             Y: { actual: 0, opciones: ['1', '2', '3', '4'], esfera: document.getElementById('sphereY') },
@@ -356,8 +533,11 @@
             
             if (nuevoValor !== valores[axis].actual) {
                 valores[axis].actual = nuevoValor;
-                // ACTUALIZAR EL TEXTO DENTRO DE LA ESFERA
                 valores[axis].esfera.textContent = valores[axis].opciones[nuevoValor];
+                
+                if (modoActual === 'colocar') {
+                    actualizarPreview();
+                }
             }
         }
 
@@ -369,7 +549,6 @@
             document.removeEventListener('touchend', terminarArrastre);
         }
 
-        // Toggle de niveles
         const nivelesVisibles = new Set([1, 2, 3, 4, 5, 6]);
 
         document.querySelectorAll('.level-toggle').forEach(toggle => {
@@ -394,9 +573,175 @@
             });
         }
 
-        // Botón de acción
+        let modoActual = 'atacar';
+        let tamañoNave = 2;
+        let direccionNave = 'X';
+
+        const modeAttack = document.getElementById('mode-attack');
+        const modePlace = document.getElementById('mode-place');
+        const placementPanel = document.getElementById('placement-panel');
         const actionBtn = document.getElementById('action-btn');
+        const statusIndicator = document.getElementById('status-indicator');
+        const confirmBtn = document.getElementById('confirm-btn');
+
+        modeAttack.addEventListener('click', () => {
+            modoActual = 'atacar';
+            modeAttack.classList.add('active');
+            modePlace.classList.remove('active');
+            placementPanel.classList.remove('visible');
+            confirmBtn.classList.remove('visible');
+            actionBtn.textContent = 'Atacar';
+            actionBtn.style.background = '#0066ff';
+            statusIndicator.classList.remove('visible');
+            limpiarPreview();
+        });
+
+        modePlace.addEventListener('click', () => {
+            modoActual = 'colocar';
+            modePlace.classList.add('active');
+            modeAttack.classList.remove('active');
+            placementPanel.classList.add('visible');
+            confirmBtn.classList.add('visible');
+            actionBtn.textContent = 'Colocar';
+            actionBtn.style.background = '#00cc66';
+            actualizarPreview();
+        });
+
+        // Botón de confirmar (check) - vuelve a modo atacar manteniendo las naves
+        confirmBtn.addEventListener('click', () => {
+            modoActual = 'atacar';
+            modeAttack.classList.add('active');
+            modePlace.classList.remove('active');
+            placementPanel.classList.remove('visible');
+            confirmBtn.classList.remove('visible');
+            actionBtn.textContent = 'Atacar';
+            actionBtn.style.background = '#0066ff';
+            statusIndicator.classList.remove('visible');
+            limpiarPreview();
+            mostrarNotificacion('✅ Colocación confirmada - Modo Atacar', 2000);
+        });
+
+        document.querySelectorAll('[data-size]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                tamañoNave = parseInt(btn.dataset.size);
+                if (modoActual === 'colocar') actualizarPreview();
+            });
+        });
+
+        document.querySelectorAll('[data-direction]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-direction]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                direccionNave = btn.dataset.direction;
+                if (modoActual === 'colocar') actualizarPreview();
+            });
+        });
+
+        function mostrarNotificacion(mensaje, duracion = 2000) {
+            const notification = document.getElementById('notification');
+            notification.textContent = mensaje;
+            notification.classList.add('visible');
+            setTimeout(() => {
+                notification.classList.remove('visible');
+            }, duracion);
+        }
+
+        function calcularCoordenadasNave() {
+            const xInicial = valores.X.actual;
+            const yInicial = valores.Y.actual;
+            const zInicial = valores.Z.actual;
+            
+            const coordenadasNave = [];
+            
+            for (let i = 0; i < tamañoNave; i++) {
+                let x = xInicial;
+                let y = yInicial;
+                let z = zInicial;
+                
+                if (direccionNave === 'X') {
+                    x = xInicial + i;
+                } else {
+                    y = yInicial + i;
+                }
+                
+                coordenadasNave.push({ x, y, z });
+            }
+            
+            return coordenadasNave;
+        }
+
+        function validarNave(coordenadasNave) {
+            const fueraDeRango = coordenadasNave.some(coord => {
+                return coord.x >= DIMENSION_X || coord.y >= DIMENSION_Y || coord.z >= DIMENSION_Z;
+            });
+            
+            if (fueraDeRango) return false;
+            
+            const casillasOcupadas = coordenadasNave.some(coord => {
+                const cubo = cubos.find(c => 
+                    c.userData.x === coord.x && 
+                    c.userData.y === coord.y && 
+                    c.userData.z === coord.z
+                );
+                return cubo && cubo.userData.estado === 'ocupado';
+            });
+            
+            return !casillasOcupadas;
+        }
+
+        function actualizarPreview() {
+            limpiarPreview();
+            
+            const coordenadasNave = calcularCoordenadasNave();
+            const esValida = validarNave(coordenadasNave);
+            
+            statusIndicator.classList.add('visible');
+            if (esValida) {
+                statusIndicator.textContent = '✓ Posición válida';
+                statusIndicator.classList.add('valid');
+                statusIndicator.classList.remove('invalid');
+                actionBtn.classList.remove('invalid');
+            } else {
+                statusIndicator.textContent = '✗ Posición inválida';
+                statusIndicator.classList.add('invalid');
+                statusIndicator.classList.remove('valid');
+                actionBtn.classList.add('invalid');
+            }
+            
+            coordenadasNave.forEach(coord => {
+                const cubo = cubos.find(c => 
+                    c.userData.x === coord.x && 
+                    c.userData.y === coord.y && 
+                    c.userData.z === coord.z
+                );
+                
+                if (cubo && cubo.userData.estado === 'vacio') {
+                    cubo.material = materialPreview;
+                    cubo.userData.estado = 'preview';
+                }
+            });
+        }
+
+        function limpiarPreview() {
+            cubos.forEach(cubo => {
+                if (cubo.userData.estado === 'preview') {
+                    cubo.material = cubo.userData.materialOriginal;
+                    cubo.userData.estado = 'vacio';
+                }
+            });
+        }
+
         actionBtn.addEventListener('click', () => {
+            if (modoActual === 'atacar') {
+                ejecutarAtaque();
+            } else {
+                ejecutarColocacion();
+            }
+        });
+
+        function ejecutarAtaque() {
             const coordX = valores.X.opciones[valores.X.actual];
             const coordY = valores.Y.opciones[valores.Y.actual];
             const coordZ = valores.Z.opciones[valores.Z.actual];
@@ -408,15 +753,11 @@
                 if (cuboObjetivo.userData.estado === 'vacio') {
                     cuboObjetivo.material = cuboObjetivo.userData.materialOcupado;
                     cuboObjetivo.userData.estado = 'ocupado';
-                    actionBtn.textContent = "Liberar";
-                    actionBtn.style.background = "#ff3333";
-                    console.log(`💥 ¡Impacto en ${valor}! Nivel ${cuboObjetivo.userData.nivel}`);
-                } else {
+                    mostrarNotificacion(`💥 ¡Impacto en ${valor}!`);
+                } else if (cuboObjetivo.userData.estado === 'ocupado') {
                     cuboObjetivo.material = materialVacio;
                     cuboObjetivo.userData.estado = 'vacio';
-                    actionBtn.textContent = "Atacar";
-                    actionBtn.style.background = "#0066ff";
-                    console.log(`🔄 Casilla ${valor} liberada.`);
+                    mostrarNotificacion(`🔄 ${valor} liberado`);
                 }
                 
                 cuboObjetivo.scale.set(1.15, 1.15, 1.15);
@@ -424,9 +765,56 @@
                     cuboObjetivo.scale.set(1, 1, 1);
                 }, 200);
             }
-        });
+        }
 
-        // Etiquetas solo con zoom
+        function ejecutarColocacion() {
+            const coordenadasNave = calcularCoordenadasNave();
+            
+            if (!validarNave(coordenadasNave)) {
+                mostrarNotificacion(`❌ Posición inválida`);
+                actionBtn.classList.add('error');
+                setTimeout(() => actionBtn.classList.remove('error'), 400);
+                return;
+            }
+            
+            const nivel = valores.Z.actual + 1;
+            const materialNave = new THREE.MeshPhysicalMaterial({
+                color: coloresPorNivel[valores.Z.actual],
+                transparent: true,
+                opacity: 0.85,
+                roughness: 0.1,
+                metalness: 0.3,
+                transmission: 0.1,
+                thickness: 1
+            });
+            
+            coordenadasNave.forEach((coord, index) => {
+                const cubo = cubos.find(c => 
+                    c.userData.x === coord.x && 
+                    c.userData.y === coord.y && 
+                    c.userData.z === coord.z
+                );
+                
+                if (cubo) {
+                    cubo.material = materialNave;
+                    cubo.userData.estado = 'ocupado';
+                    
+                    setTimeout(() => {
+                        cubo.scale.set(1.2, 1.2, 1.2);
+                        setTimeout(() => {
+                            cubo.scale.set(1, 1, 1);
+                        }, 150);
+                    }, index * 100);
+                }
+            });
+            
+            mostrarNotificacion(`✅ Nave de ${tamañoNave} casillas colocada en nivel ${nivel}`);
+            
+            setTimeout(() => {
+                actualizarPreview();
+            }, 500);
+        }
+
         const UMBRAL_ZOOM = 15;
 
         window.addEventListener('resize', () => {
