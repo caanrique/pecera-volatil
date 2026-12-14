@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - 6 Niveles Verticales</title>
+    <title>Pecera Volatil 1 - Interfaz Minimalista</title>
     <style>
         body { 
             margin: 0; 
@@ -13,63 +13,90 @@
         }
         #canvas-container { width: 100vw; height: 100vh; }
         
-        #controls {
+        /* Controles de esferas arrastrables - AHORA MÁS COMPACTOS */
+        #sphere-controls {
             position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.95);
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            top: 90px;
+            left: 15px;
             display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
             z-index: 10;
-            max-width: 90vw;
         }
         
-        select {
-            padding: 12px 8px;
-            border: 2px solid #2c5364;
-            border-radius: 8px;
-            font-size: 16px;
+        /* Esfera con el valor DENTRO */
+        .sphere {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #66b3ff, #0066ff);
+            box-shadow: 
+                inset -3px -3px 8px rgba(0,0,0,0.3),
+                inset 3px 3px 8px rgba(255,255,255,0.4),
+                0 4px 10px rgba(0,0,0,0.4);
+            cursor: ns-resize;
+            user-select: none;
+            transition: transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
             font-weight: bold;
-            color: #2c5364;
-            background-color: #f0f4f8;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+        }
+        .sphere:active {
+            transform: scale(0.95);
+        }
+        
+        /* Toggle de niveles - AHORA MÁS PEQUEÑOS */
+        #level-toggles {
+            position: absolute;
+            top: 90px;
+            right: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 10;
+        }
+        .level-toggle {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(255,255,255,0.6);
             cursor: pointer;
-            outline: none;
-            min-width: 50px;
-            text-align: center;
-            -webkit-appearance: none;
-            appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%232c5364%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-            background-repeat: no-repeat;
-            background-position: right 8px center;
-            background-size: 12px auto;
-            padding-right: 25px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
-        select:focus {
-            border-color: #0066ff;
-            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.2);
+        .level-toggle:hover {
+            transform: scale(1.2);
         }
-
-        button {
-            padding: 12px 20px;
+        .level-toggle.hidden {
+            opacity: 0.25;
+            transform: scale(0.7);
+        }
+        
+        /* Botón de acción */
+        #action-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 40px;
             background: #0066ff;
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 16px;
+            border-radius: 10px;
+            font-size: 18px;
             font-weight: bold;
             cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10;
         }
-        button:hover { background: #0052cc; transform: translateY(-1px); }
-        button:active { transform: translateY(1px); }
+        #action-btn:active {
+            transform: translateX(-50%) translateY(2px);
+        }
         
         .label {
             color: #ffffff;
@@ -78,6 +105,7 @@
             font-weight: bold;
             text-shadow: 0 0 6px #000000, 0 0 3px #000000;
             pointer-events: none;
+            transition: opacity 0.3s;
         }
 
         #info {
@@ -86,11 +114,12 @@
             left: 10px;
             color: white;
             background: rgba(0,0,0,0.6);
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13px;
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
         }
         
         #leyenda {
@@ -99,22 +128,23 @@
             right: 10px;
             color: white;
             background: rgba(0,0,0,0.6);
-            padding: 12px;
+            padding: 10px;
             border-radius: 8px;
-            font-size: 12px;
+            font-size: 11px;
             backdrop-filter: blur(4px);
             border: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
         }
         .color-item {
             display: flex;
             align-items: center;
-            margin: 4px 0;
+            margin: 3px 0;
         }
         .color-box {
-            width: 20px;
-            height: 20px;
-            border-radius: 4px;
-            margin-right: 8px;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            margin-right: 6px;
             border: 1px solid rgba(255,255,255,0.3);
         }
     </style>
@@ -123,42 +153,37 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        6 Niveles Verticales | Arrastra para rotar | Pellizca/Scroll para zoom
+        6×4×6 | Arrastra esferas | Zoom para etiquetas
     </div>
     
     <div id="leyenda">
-        <strong>Niveles (de arriba a abajo):</strong>
-        <div class="color-item"><div class="color-box" style="background: #0066ff;"></div>L1 - Azul (Superficie)</div>
-        <div class="color-item"><div class="color-box" style="background: #00cc66;"></div>L2 - Verde</div>
-        <div class="color-item"><div class="color-box" style="background: #ffcc00;"></div>L3 - Amarillo</div>
-        <div class="color-item"><div class="color-box" style="background: #ff6600;"></div>L4 - Naranja</div>
-        <div class="color-item"><div class="color-box" style="background: #ff0000;"></div>L5 - Rojo</div>
-        <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 - Violeta (Profundo)</div>
+        <strong>Niveles:</strong>
+        <div class="color-item"><div class="color-box" style="background: #0066ff;"></div>L1 Azul</div>
+        <div class="color-item"><div class="color-box" style="background: #00cc66;"></div>L2 Verde</div>
+        <div class="color-item"><div class="color-box" style="background: #ffcc00;"></div>L3 Amarillo</div>
+        <div class="color-item"><div class="color-box" style="background: #ff6600;"></div>L4 Naranja</div>
+        <div class="color-item"><div class="color-box" style="background: #ff0000;"></div>L5 Rojo</div>
+        <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 Violeta</div>
     </div>
 
-    <div id="controls">
-        <select id="selectX">
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-        </select>
-        <span style="font-weight:bold; color:#2c5364;">,</span>
-        <select id="selectY">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-        </select>
-        <span style="font-weight:bold; color:#2c5364;">,</span>
-        <select id="selectZ">
-            <option value="L1">L1</option>
-            <option value="L2">L2</option>
-            <option value="L3">L3</option>
-            <option value="L4">L4</option>
-            <option value="L5">L5</option>
-            <option value="L6">L6</option>
-        </select>
-        <button id="actionBtn">Atacar</button>
+    <!-- Controles de esferas - AHORA SOLO LAS ESFERAS CON EL VALOR DENTRO -->
+    <div id="sphere-controls">
+        <div class="sphere" id="sphereX" data-axis="X">A</div>
+        <div class="sphere" id="sphereY" data-axis="Y">1</div>
+        <div class="sphere" id="sphereZ" data-axis="Z">L1</div>
     </div>
+
+    <!-- Toggle de niveles - AHORA MÁS PEQUEÑOS -->
+    <div id="level-toggles">
+        <div class="level-toggle" data-level="1" style="background: #0066ff;"></div>
+        <div class="level-toggle" data-level="2" style="background: #00cc66;"></div>
+        <div class="level-toggle" data-level="3" style="background: #ffcc00;"></div>
+        <div class="level-toggle" data-level="4" style="background: #ff6600;"></div>
+        <div class="level-toggle" data-level="5" style="background: #ff0000;"></div>
+        <div class="level-toggle" data-level="6" style="background: #9900cc;"></div>
+    </div>
+
+    <button id="action-btn">Atacar</button>
 
     <div id="canvas-container"></div>
 
@@ -180,7 +205,7 @@
         const scene = new THREE.Scene();
 
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(8, 12, 10); // Ajustado para ver estructura vertical
+        camera.position.set(10, 15, 12);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
@@ -211,22 +236,23 @@
         backLight.position.set(-5, -5, -5);
         scene.add(backLight);
 
+        // Configuración de la malla 6×4×6
+        const DIMENSION_X = 6;
+        const DIMENSION_Y = 4;
+        const DIMENSION_Z = 6;
+        
         const cubos = [];
-        const letras = ['A', 'B', 'C'];
+        const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
         const espaciado = 1.3;
         
         const coloresPorNivel = [
-            0x0066ff, // L1 - Azul
-            0x00cc66, // L2 - Verde
-            0xffcc00, // L3 - Amarillo
-            0xff6600, // L4 - Naranja
-            0xff0000, // L5 - Rojo
-            0x9900cc  // L6 - Violeta
+            0x0066ff, 0x00cc66, 0xffcc00,
+            0xff6600, 0xff0000, 0x9900cc
         ];
         
-        const offsetX = (3 - 1) * espaciado / 2;
-        const offsetY = (6 - 1) * espaciado / 2; // 6 niveles en Y
-        const offsetZ = (3 - 1) * espaciado / 2;
+        const offsetX = (DIMENSION_X - 1) * espaciado / 2;
+        const offsetY = (DIMENSION_Z - 1) * espaciado / 2;
+        const offsetZ = (DIMENSION_Y - 1) * espaciado / 2;
 
         const geometria = new THREE.BoxGeometry(1, 1, 1);
         
@@ -240,19 +266,15 @@
             thickness: 0.5
         });
 
-        // Crear 54 cubos (3x3x6) - NIVELES APILADOS VERTICALMENTE
-        for (let nivel = 0; nivel < 6; nivel++) {
-            for (let y = 0; y < 3; y++) {
-                for (let x = 0; x < 3; x++) {
+        // Crear 144 cubos (6×4×6)
+        for (let nivel = 0; nivel < DIMENSION_Z; nivel++) {
+            for (let y = 0; y < DIMENSION_Y; y++) {
+                for (let x = 0; x < DIMENSION_X; x++) {
                     const cubo = new THREE.Mesh(geometria, materialVacio.clone());
                     
-                    // MAPEO CORREGIDO:
-                    // - X (letras A,B,C) → eje X de Three.js
-                    // - Y (números 1,2,3) → eje Z de Three.js (profundidad)
-                    // - Nivel L1-L6 → eje Y de Three.js (vertical)
                     cubo.position.set(
                         x * espaciado - offsetX,
-                        (5 - nivel) * espaciado - offsetY, // Invertido para que L1 esté arriba
+                        (DIMENSION_Z - 1 - nivel) * espaciado - offsetY,
                         y * espaciado - offsetZ
                     );
 
@@ -284,6 +306,7 @@
                     const etiqueta = new CSS2DObject(div);
                     etiqueta.position.set(0, 0, 0);
                     cubo.add(etiqueta);
+                    cubo.userData.etiqueta = etiqueta;
 
                     scene.add(cubo);
                     cubos.push(cubo);
@@ -291,27 +314,108 @@
             }
         }
 
-        const selectX = document.getElementById('selectX');
-        const selectY = document.getElementById('selectY');
-        const selectZ = document.getElementById('selectZ');
-        const btn = document.getElementById('actionBtn');
+        // Sistema de esferas arrastrables - AHORA EL VALOR SE MUESTRA DENTRO DE LA ESFERA
+        const valores = {
+            X: { actual: 0, opciones: letras, esfera: document.getElementById('sphereX') },
+            Y: { actual: 0, opciones: ['1', '2', '3', '4'], esfera: document.getElementById('sphereY') },
+            Z: { actual: 0, opciones: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'], esfera: document.getElementById('sphereZ') }
+        };
 
-        function procesarCoordenada() {
-            const valor = `${selectX.value},${selectY.value},${selectZ.value}`;
+        let esferaActiva = null;
+        let posicionInicialY = 0;
+        let valorInicial = 0;
+
+        document.querySelectorAll('.sphere').forEach(esfera => {
+            esfera.addEventListener('mousedown', iniciarArrastre);
+            esfera.addEventListener('touchstart', iniciarArrastre);
+        });
+
+        function iniciarArrastre(e) {
+            e.preventDefault();
+            esferaActiva = e.target;
+            const axis = esferaActiva.dataset.axis;
+            posicionInicialY = e.clientY || e.touches[0].clientY;
+            valorInicial = valores[axis].actual;
+            
+            document.addEventListener('mousemove', arrastrar);
+            document.addEventListener('touchmove', arrastrar);
+            document.addEventListener('mouseup', terminarArrastre);
+            document.addEventListener('touchend', terminarArrastre);
+        }
+
+        function arrastrar(e) {
+            if (!esferaActiva) return;
+            
+            const posicionActualY = e.clientY || e.touches[0].clientY;
+            const delta = posicionInicialY - posicionActualY;
+            const axis = esferaActiva.dataset.axis;
+            const maxValor = valores[axis].opciones.length - 1;
+            
+            const cambio = Math.round(delta / 30);
+            let nuevoValor = Math.max(0, Math.min(maxValor, valorInicial + cambio));
+            
+            if (nuevoValor !== valores[axis].actual) {
+                valores[axis].actual = nuevoValor;
+                // ACTUALIZAR EL TEXTO DENTRO DE LA ESFERA
+                valores[axis].esfera.textContent = valores[axis].opciones[nuevoValor];
+            }
+        }
+
+        function terminarArrastre() {
+            esferaActiva = null;
+            document.removeEventListener('mousemove', arrastrar);
+            document.removeEventListener('touchmove', arrastrar);
+            document.removeEventListener('mouseup', terminarArrastre);
+            document.removeEventListener('touchend', terminarArrastre);
+        }
+
+        // Toggle de niveles
+        const nivelesVisibles = new Set([1, 2, 3, 4, 5, 6]);
+
+        document.querySelectorAll('.level-toggle').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const nivel = parseInt(toggle.dataset.level);
+                
+                if (nivelesVisibles.has(nivel)) {
+                    nivelesVisibles.delete(nivel);
+                    toggle.classList.add('hidden');
+                } else {
+                    nivelesVisibles.add(nivel);
+                    toggle.classList.remove('hidden');
+                }
+                
+                actualizarVisibilidadNiveles();
+            });
+        });
+
+        function actualizarVisibilidadNiveles() {
+            cubos.forEach(cubo => {
+                cubo.visible = nivelesVisibles.has(cubo.userData.nivel);
+            });
+        }
+
+        // Botón de acción
+        const actionBtn = document.getElementById('action-btn');
+        actionBtn.addEventListener('click', () => {
+            const coordX = valores.X.opciones[valores.X.actual];
+            const coordY = valores.Y.opciones[valores.Y.actual];
+            const coordZ = valores.Z.opciones[valores.Z.actual];
+            const valor = `${coordX},${coordY},${coordZ}`;
+            
             const cuboObjetivo = cubos.find(c => c.userData.coordenada === valor);
-
+            
             if (cuboObjetivo) {
                 if (cuboObjetivo.userData.estado === 'vacio') {
                     cuboObjetivo.material = cuboObjetivo.userData.materialOcupado;
                     cuboObjetivo.userData.estado = 'ocupado';
-                    btn.textContent = "Liberar";
-                    btn.style.background = "#ff3333";
+                    actionBtn.textContent = "Liberar";
+                    actionBtn.style.background = "#ff3333";
                     console.log(`💥 ¡Impacto en ${valor}! Nivel ${cuboObjetivo.userData.nivel}`);
                 } else {
                     cuboObjetivo.material = materialVacio;
                     cuboObjetivo.userData.estado = 'vacio';
-                    btn.textContent = "Atacar";
-                    btn.style.background = "#0066ff";
+                    actionBtn.textContent = "Atacar";
+                    actionBtn.style.background = "#0066ff";
                     console.log(`🔄 Casilla ${valor} liberada.`);
                 }
                 
@@ -320,9 +424,10 @@
                     cuboObjetivo.scale.set(1, 1, 1);
                 }, 200);
             }
-        }
+        });
 
-        btn.addEventListener('click', procesarCoordenada);
+        // Etiquetas solo con zoom
+        const UMBRAL_ZOOM = 15;
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
@@ -334,6 +439,16 @@
         function animate() {
             requestAnimationFrame(animate);
             controls.update();
+            
+            const distancia = camera.position.length();
+            const mostrarEtiquetas = distancia < UMBRAL_ZOOM;
+            
+            cubos.forEach(cubo => {
+                if (cubo.userData.etiqueta) {
+                    cubo.userData.etiqueta.visible = mostrarEtiquetas && cubo.visible;
+                }
+            });
+            
             renderer.render(scene, camera);
             labelRenderer.render(scene, camera);
         }
