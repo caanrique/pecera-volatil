@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - Confirmar Colocación</title>
+    <title>Pecera Volatil 1 - Interfaz Limpia</title>
     <style>
         body { 
             margin: 0; 
@@ -13,6 +13,9 @@
         }
         #canvas-container { width: 100vw; height: 100vh; }
         
+        /* ============================================ */
+        /* ESFERAS DE CONTROL                           */
+        /* ============================================ */
         #sphere-controls {
             position: absolute;
             top: 90px;
@@ -44,10 +47,11 @@
             font-family: 'Courier New', monospace;
             text-shadow: 0 1px 3px rgba(0,0,0,0.6);
         }
-        .sphere:active {
-            transform: scale(0.95);
-        }
+        .sphere:active { transform: scale(0.95); }
         
+        /* ============================================ */
+        /* TOGGLE DE NIVELES                            */
+        /* ============================================ */
         #level-toggles {
             position: absolute;
             top: 90px;
@@ -66,89 +70,198 @@
             transition: all 0.2s;
             box-shadow: 0 2px 4px rgba(0,0,0,0.3);
         }
-        .level-toggle:hover {
-            transform: scale(1.2);
-        }
-        .level-toggle.hidden {
-            opacity: 0.25;
-            transform: scale(0.7);
-        }
+        .level-toggle:hover { transform: scale(1.2); }
+        .level-toggle.hidden { opacity: 0.25; transform: scale(0.7); }
         
-        #mode-panel {
+        /* ============================================ */
+        /* HUD DE BATALLA (NUEVO - arriba centro)       */
+        /* ============================================ */
+        #hud-batalla {
             position: absolute;
-            bottom: 90px;
+            top: 10px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(255, 255, 255, 0.95);
-            padding: 12px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+            color: white;
+            text-align: center;
+        }
+        #hud-batalla.visible { display: flex; }
+        
+        .hud-fila {
             display: flex;
             gap: 10px;
             align-items: center;
-            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 8px 16px;
+            border-radius: 10px;
+            backdrop-filter: blur(4px);
         }
         
-        .mode-btn {
-            padding: 10px 16px;
-            background: #e0e0e0;
-            color: #333;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
+        .hud-turno {
             font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .mode-btn.active {
-            background: #0066ff;
-            color: white;
+            font-size: 16px;
         }
         
-        /* Botón de confirmar (check) */
-        #confirm-btn {
-            width: 40px;
-            height: 40px;
-            background: #28a745;
-            color: white;
-            border: none;
+        .lanzamientos {
+            display: flex;
+            gap: 5px;
+        }
+        .lanzamiento-dot {
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
-            font-size: 20px;
+            background: #00ff88;
+            transition: all 0.3s;
+            box-shadow: 0 0 6px currentColor;
+        }
+        .lanzamiento-dot.usado {
+            background: #444;
+            transform: scale(0.7);
+            box-shadow: none;
+        }
+        
+        #jugadores-eliminados {
+            font-size: 12px;
+            color: #ff6666;
+            min-height: 16px;
+        }
+        
+        /* ============================================ */
+        /* PANEL DE FLOTA (PLEGABLE Y TRANSPARENTE)     */
+        /* ============================================ */
+        #flota-panel {
+            position: absolute;
+            bottom: 90px;
+            left: 15px;
+            color: white;
+            z-index: 10;
+            max-width: 220px;
+            transition: all 0.3s;
+        }
+        
+        .flota-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            user-select: none;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .flota-titulo {
+            font-weight: bold;
+            font-size: 13px;
+        }
+        
+        .flota-toggle-icon {
+            font-size: 12px;
+            transition: transform 0.3s;
+        }
+        .flota-toggle-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .flota-body {
+            margin-top: 6px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+            transition: all 0.3s;
+        }
+        .flota-body.collapsed {
+            display: none;
+        }
+        
+        .flota-contador {
+            font-size: 11px;
+            color: #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+        .flota-contador.completo { color: #00ff88; font-weight: bold; }
+        
+        .flota-nave {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            background: rgba(255,255,255,0.08);
+            border-left: 3px solid;
+        }
+        .flota-nave.hundida {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+        
+        .btn-eliminar-nave {
+            background: #ff3333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.2s;
         }
-        #confirm-btn.visible {
-            display: flex;
-        }
-        #confirm-btn:hover {
-            background: #218838;
+        .btn-eliminar-nave:hover {
+            background: #cc0000;
             transform: scale(1.1);
         }
-        #confirm-btn:active {
-            transform: scale(0.95);
-        }
         
-        #placement-panel {
+        /* ============================================ */
+        /* MENÚ DE COLOCACIÓN (NUEVO - organizado)      */
+        /* ============================================ */
+        #menu-colocacion {
             position: absolute;
-            bottom: 150px;
+            bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(255, 255, 255, 0.95);
-            padding: 12px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
             display: none;
-            gap: 10px;
-            align-items: center;
-            z-index: 10;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 15;
+            min-width: 280px;
         }
-        #placement-panel.visible {
+        #menu-colocacion.visible { display: flex; }
+        
+        .menu-fila {
             display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .menu-label {
+            font-weight: bold;
+            color: #333;
+            font-size: 13px;
+            min-width: 70px;
         }
         
         .option-btn {
@@ -162,13 +275,79 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        .option-btn.active {
-            background: #0066ff;
-            color: white;
-            border-color: #0066ff;
+        .option-btn.active { 
+            background: #0066ff; 
+            color: white; 
+            border-color: #0066ff; 
+        }
+        .option-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
         
-        #action-btn {
+        .menu-acciones {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            padding-top: 8px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .btn-colocar-esta {
+            padding: 10px 18px;
+            background: #00cc66;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-colocar-esta:hover { background: #00aa55; }
+        .btn-colocar-esta:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+        
+        .btn-finalizar {
+            padding: 10px 18px;
+            background: #0066ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-finalizar:hover { background: #0052cc; }
+        
+        /* ============================================ */
+        /* BOTONES PRINCIPALES                          */
+        /* ============================================ */
+        #btn-colocar-nave {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: #00cc66;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10;
+            display: none;
+            transition: all 0.2s;
+        }
+        #btn-colocar-nave.visible { display: block; }
+        #btn-colocar-nave:hover { transform: translateX(-50%) translateY(-2px); }
+        
+        #btn-atacar {
             position: absolute;
             bottom: 30px;
             left: 50%;
@@ -183,26 +362,42 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
             z-index: 10;
+            display: none;
             transition: all 0.2s;
         }
-        #action-btn:active {
-            transform: translateX(-50%) translateY(2px);
+        #btn-atacar.visible { display: block; }
+        #btn-atacar:active { transform: translateX(-50%) translateY(2px); }
+        
+        #start-battle-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 18px 45px;
+            background: linear-gradient(135deg, #ff6600, #ff0000);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,0,0,0.4);
+            z-index: 10;
+            display: none;
+            transition: all 0.2s;
+            animation: pulse 2s infinite;
         }
-        #action-btn.error {
-            background: #ff3333;
-            animation: shake 0.4s;
-        }
-        #action-btn.invalid {
-            background: #999;
-            cursor: not-allowed;
+        #start-battle-btn.visible { display: block; }
+        #start-battle-btn:hover { transform: translateX(-50%) translateY(-2px); }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255,0,0,0.4); }
+            50% { box-shadow: 0 4px 25px rgba(255,0,0,0.7); }
         }
         
-        @keyframes shake {
-            0%, 100% { transform: translateX(-50%); }
-            25% { transform: translateX(-52%); }
-            75% { transform: translateX(-48%); }
-        }
-        
+        /* ============================================ */
+        /* ETIQUETAS Y NOTIFICACIONES                   */
+        /* ============================================ */
         .label {
             color: #ffffff;
             font-family: 'Courier New', monospace;
@@ -240,17 +435,10 @@
             border: 1px solid rgba(255,255,255,0.1);
             z-index: 10;
         }
-        .color-item {
-            display: flex;
-            align-items: center;
-            margin: 3px 0;
-        }
+        .color-item { display: flex; align-items: center; margin: 3px 0; }
         .color-box {
-            width: 14px;
-            height: 14px;
-            border-radius: 3px;
-            margin-right: 6px;
-            border: 1px solid rgba(255,255,255,0.3);
+            width: 14px; height: 14px; border-radius: 3px;
+            margin-right: 6px; border: 1px solid rgba(255,255,255,0.3);
         }
         
         #notification {
@@ -268,14 +456,13 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s;
+            text-align: center;
         }
-        #notification.visible {
-            opacity: 1;
-        }
+        #notification.visible { opacity: 1; }
         
         #status-indicator {
             position: absolute;
-            bottom: 200px;
+            bottom: 160px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.7);
@@ -287,14 +474,46 @@
             z-index: 10;
             display: none;
         }
-        #status-indicator.visible {
-            display: block;
+        #status-indicator.visible { display: block; }
+        #status-indicator.valid { background: rgba(0, 204, 102, 0.9); }
+        #status-indicator.invalid { background: rgba(255, 51, 51, 0.9); }
+        
+        /* ============================================ */
+        /* PANTALLA DE VICTORIA                         */
+        /* ============================================ */
+        #victoria-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 200;
+            color: white;
+            text-align: center;
         }
-        #status-indicator.valid {
-            background: rgba(0, 204, 102, 0.9);
+        #victoria-screen.visible { display: flex; }
+        #victoria-screen h1 {
+            font-size: 48px;
+            margin: 0 0 20px 0;
+            text-shadow: 0 0 20px currentColor;
         }
-        #status-indicator.invalid {
-            background: rgba(255, 51, 51, 0.9);
+        #victoria-screen p {
+            font-size: 20px;
+            margin: 10px 0;
+        }
+        #victoria-screen button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: #0066ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
         }
     </style>
 </head>
@@ -302,7 +521,7 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        6×4×6 | Preview en gris, confirmar para colocar
+        6×4×6 | 5 naves (3×2 + 2×3) | Máx 2/nivel
     </div>
     
     <div id="leyenda">
@@ -313,6 +532,19 @@
         <div class="color-item"><div class="color-box" style="background: #ff6600;"></div>L4 Naranja</div>
         <div class="color-item"><div class="color-box" style="background: #ff0000;"></div>L5 Rojo</div>
         <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 Violeta</div>
+    </div>
+
+    <!-- HUD de Batalla (NUEVO) -->
+    <div id="hud-batalla">
+        <div class="hud-fila">
+            <div class="hud-turno" id="turno-jugador">Turno: Humano</div>
+            <div class="lanzamientos">
+                <div class="lanzamiento-dot" id="dot1"></div>
+                <div class="lanzamiento-dot" id="dot2"></div>
+                <div class="lanzamiento-dot" id="dot3"></div>
+            </div>
+        </div>
+        <div id="jugadores-eliminados"></div>
     </div>
 
     <div id="sphere-controls">
@@ -330,26 +562,52 @@
         <div class="level-toggle" data-level="6" style="background: #9900cc;"></div>
     </div>
 
-    <div id="mode-panel">
-        <button class="mode-btn active" id="mode-attack">Atacar</button>
-        <button class="mode-btn" id="mode-place">Colocar Nave</button>
-        <button id="confirm-btn" title="Confirmar y volver a modo Atacar">✓</button>
+    <!-- Panel de Flota Plegable (NUEVO) -->
+    <div id="flota-panel">
+        <div class="flota-header" id="flota-header">
+            <span class="flota-titulo">🚢 Tu Flota</span>
+            <span class="flota-toggle-icon" id="flota-icon">▼</span>
+        </div>
+        <div class="flota-body" id="flota-body">
+            <div class="flota-contador" id="contador-total">Total: 0/5</div>
+            <div class="flota-contador" id="contador-t2">Naves de 2: 0/3</div>
+            <div class="flota-contador" id="contador-t3">Naves de 3: 0/2</div>
+            <div id="lista-naves"></div>
+        </div>
     </div>
 
-    <div id="placement-panel">
-        <span style="font-weight:bold; color:#333; font-size:13px;">Tamaño:</span>
-        <button class="option-btn active" data-size="2">2</button>
-        <button class="option-btn" data-size="3">3</button>
-        <span style="font-weight:bold; color:#333; font-size:13px; margin-left:10px;">Dirección:</span>
-        <button class="option-btn active" data-direction="X">X →</button>
-        <button class="option-btn" data-direction="Z">Z ↓</button>
+    <!-- Botón principal "Colocar Nave" (NUEVO) -->
+    <button id="btn-colocar-nave">🚢 Colocar Nave</button>
+
+    <!-- Menú de Colocación Organizado (NUEVO) -->
+    <div id="menu-colocacion">
+        <div class="menu-fila">
+            <span class="menu-label">Tamaño:</span>
+            <button class="option-btn active" data-size="2">2</button>
+            <button class="option-btn" data-size="3">3</button>
+        </div>
+        <div class="menu-fila">
+            <span class="menu-label">Dirección:</span>
+            <button class="option-btn active" data-direction="X">X →</button>
+            <button class="option-btn" data-direction="Z">Z ↓</button>
+        </div>
+        <div class="menu-acciones">
+            <button class="btn-colocar-esta" id="btn-colocar-esta">✓ Colocar esta</button>
+            <button class="btn-finalizar" id="btn-finalizar">✓✓ Finalizar</button>
+        </div>
     </div>
 
-    <button id="action-btn">Atacar</button>
+    <button id="btn-atacar">💥 Atacar</button>
+    <button id="start-battle-btn">⚔️ Iniciar Batalla</button>
 
     <div id="status-indicator"></div>
-
     <div id="notification"></div>
+    
+    <div id="victoria-screen">
+        <h1 id="victoria-titulo">¡Victoria!</h1>
+        <p id="victoria-mensaje">Has ganado la partida</p>
+        <button onclick="location.reload()">🔄 Jugar de nuevo</button>
+    </div>
 
     <div id="canvas-container"></div>
 
@@ -367,6 +625,55 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
+        // ============================================
+        // REGLAS DEL JUEGO
+        // ============================================
+        const REGLAS = {
+            totalNaves: 5,
+            navesTamano2: 3,
+            navesTamano3: 2,
+            maxNavesPorNivel: 2
+        };
+
+        // ============================================
+        // ESTADO GLOBAL DEL JUEGO
+        // ============================================
+        const estadoJuego = {
+            fase: 'colocacion', // 'colocacion' | 'batalla' | 'terminado'
+            jugadorActual: 1,
+            lanzamientosRestantes: 3,
+            menuColocacionAbierto: false,
+            jugadores: {
+                1: { nombre: 'Humano', esIA: false, naves: [], navesHundidas: 0, eliminado: false },
+                2: { nombre: 'IA', esIA: true, naves: [], navesHundidas: 0, eliminado: false }
+            },
+            coordenadasAtacadas: new Set()
+        };
+
+        class Nave {
+            constructor(id, propietario, tamaño, nivel, coordenadas) {
+                this.id = id;
+                this.propietario = propietario;
+                this.tamaño = tamaño;
+                this.nivel = nivel;
+                this.coordenadas = coordenadas;
+                this.casillasImpactadas = 0;
+                this.hundida = false;
+            }
+            
+            recibirImpacto() {
+                this.casillasImpactadas++;
+                if (this.casillasImpactadas >= this.tamaño) {
+                    this.hundida = true;
+                }
+            }
+        }
+
+        let naveIdCounter = 0;
+
+        // ============================================
+        // CONFIGURACIÓN THREE.JS
+        // ============================================
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
 
@@ -402,6 +709,9 @@
         backLight.position.set(-5, -5, -5);
         scene.add(backLight);
 
+        // ============================================
+        // CREACIÓN DE LA MALLA
+        // ============================================
         const DIMENSION_X = 6;
         const DIMENSION_Y = 4;
         const DIMENSION_Z = 6;
@@ -414,6 +724,7 @@
             0x0066ff, 0x00cc66, 0xffcc00,
             0xff6600, 0xff0000, 0x9900cc
         ];
+        const nombresNivel = ['Azul', 'Verde', 'Amarillo', 'Naranja', 'Rojo', 'Violeta'];
         
         const offsetX = (DIMENSION_X - 1) * espaciado / 2;
         const offsetY = (DIMENSION_Z - 1) * espaciado / 2;
@@ -457,25 +768,16 @@
                     const coordZ = `L${nivel + 1}`;
                     const coordenadaCompleta = `${coordX},${coordY},${coordZ}`;
 
-                    const materialOcupadoNivel = new THREE.MeshPhysicalMaterial({
-                        color: coloresPorNivel[nivel],
-                        transparent: true,
-                        opacity: 0.85,
-                        roughness: 0.1,
-                        metalness: 0.3,
-                        transmission: 0.1,
-                        thickness: 1
-                    });
-
                     cubo.userData = {
                         coordenada: coordenadaCompleta,
                         estado: 'vacio',
                         nivel: nivel + 1,
-                        materialOcupado: materialOcupadoNivel,
                         materialOriginal: materialVacio.clone(),
                         x: x,
                         y: y,
-                        z: nivel
+                        z: nivel,
+                        propietario: null,
+                        naveId: null
                     };
 
                     const div = document.createElement('div');
@@ -492,6 +794,9 @@
             }
         }
 
+        // ============================================
+        // SISTEMA DE ESFERAS
+        // ============================================
         const valores = {
             X: { actual: 0, opciones: letras, esfera: document.getElementById('sphereX') },
             Y: { actual: 0, opciones: ['1', '2', '3', '4'], esfera: document.getElementById('sphereY') },
@@ -535,7 +840,7 @@
                 valores[axis].actual = nuevoValor;
                 valores[axis].esfera.textContent = valores[axis].opciones[nuevoValor];
                 
-                if (modoActual === 'colocar') {
+                if (estadoJuego.menuColocacionAbierto) {
                     actualizarPreview();
                 }
             }
@@ -549,6 +854,9 @@
             document.removeEventListener('touchend', terminarArrastre);
         }
 
+        // ============================================
+        // TOGGLE DE NIVELES
+        // ============================================
         const nivelesVisibles = new Set([1, 2, 3, 4, 5, 6]);
 
         document.querySelectorAll('.level-toggle').forEach(toggle => {
@@ -573,52 +881,187 @@
             });
         }
 
-        let modoActual = 'atacar';
+        // ============================================
+        // PANEL DE FLOTA PLEGABLE (NUEVO)
+        // ============================================
+        const flotaHeader = document.getElementById('flota-header');
+        const flotaBody = document.getElementById('flota-body');
+        const flotaIcon = document.getElementById('flota-icon');
+        let flotaExpandido = true;
+
+        flotaHeader.addEventListener('click', () => {
+            flotaExpandido = !flotaExpandido;
+            if (flotaExpandido) {
+                flotaBody.classList.remove('collapsed');
+                flotaIcon.classList.remove('collapsed');
+            } else {
+                flotaBody.classList.add('collapsed');
+                flotaIcon.classList.add('collapsed');
+            }
+        });
+
+        function actualizarPanelFlota() {
+            const navesHumanas = estadoJuego.jugadores[1].naves;
+            const total = navesHumanas.length;
+            const tamano2 = navesHumanas.filter(n => n.tamaño === 2).length;
+            const tamano3 = navesHumanas.filter(n => n.tamaño === 3).length;
+            
+            const contadorTotal = document.getElementById('contador-total');
+            contadorTotal.textContent = `Total: ${total}/${REGLAS.totalNaves}`;
+            contadorTotal.classList.toggle('completo', total === REGLAS.totalNaves);
+            
+            const contadorT2 = document.getElementById('contador-t2');
+            contadorT2.textContent = `Naves de 2: ${tamano2}/${REGLAS.navesTamano2}`;
+            contadorT2.classList.toggle('completo', tamano2 === REGLAS.navesTamano2);
+            
+            const contadorT3 = document.getElementById('contador-t3');
+            contadorT3.textContent = `Naves de 3: ${tamano3}/${REGLAS.navesTamano3}`;
+            contadorT3.classList.toggle('completo', tamano3 === REGLAS.navesTamano3);
+            
+            const listaNaves = document.getElementById('lista-naves');
+            listaNaves.innerHTML = '';
+            
+            navesHumanas.forEach(nave => {
+                const div = document.createElement('div');
+                div.className = 'flota-nave';
+                if (nave.hundida) div.classList.add('hundida');
+                div.style.borderLeftColor = `#${coloresPorNivel[nave.nivel - 1].toString(16).padStart(6, '0')}`;
+                
+                const coordInicial = nave.coordenadas[0];
+                const direccion = nave.coordenadas.length > 1 && nave.coordenadas[1].x !== coordInicial.x ? 'X' : 'Z';
+                
+                // Estado visual
+                let estadoTexto = '';
+                if (nave.hundida) estadoTexto = '💀';
+                else if (nave.casillasImpactadas > 0) estadoTexto = `⚡${nave.casillasImpactadas}/${nave.tamaño}`;
+                else estadoTexto = '✓';
+                
+                const btnEliminarHTML = estadoJuego.fase === 'colocacion' 
+                    ? `<button class="btn-eliminar-nave" data-nave-id="${nave.id}" title="Eliminar">✕</button>`
+                    : `<span>${estadoTexto}</span>`;
+                
+                div.innerHTML = `
+                    <span>🚢 ${nave.tamaño}c - ${nombresNivel[nave.nivel-1]}</span>
+                    ${btnEliminarHTML}
+                `;
+                
+                listaNaves.appendChild(div);
+            });
+            
+            document.querySelectorAll('.btn-eliminar-nave').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const naveId = parseInt(e.target.dataset.naveId);
+                    eliminarNave(naveId);
+                });
+            });
+            
+            actualizarBotonesTamaño();
+        }
+        
+        function actualizarBotonesTamaño() {
+            const navesHumanas = estadoJuego.jugadores[1].naves;
+            const tamano2 = navesHumanas.filter(n => n.tamaño === 2).length;
+            const tamano3 = navesHumanas.filter(n => n.tamaño === 3).length;
+            
+            const btnTamano2 = document.querySelector('[data-size="2"]');
+            const btnTamano3 = document.querySelector('[data-size="3"]');
+            
+            btnTamano2.disabled = tamano2 >= REGLAS.navesTamano2;
+            btnTamano3.disabled = tamano3 >= REGLAS.navesTamano3;
+            
+            if (tamañoNave === 2 && btnTamano2.disabled && !btnTamano3.disabled) {
+                btnTamano3.click();
+            } else if (tamañoNave === 3 && btnTamano3.disabled && !btnTamano2.disabled) {
+                btnTamano2.click();
+            }
+        }
+
+        function eliminarNave(naveId) {
+            const jugador = estadoJuego.jugadores[1];
+            const naveIndex = jugador.naves.findIndex(n => n.id === naveId);
+            
+            if (naveIndex === -1) return;
+            
+            const nave = jugador.naves[naveIndex];
+            
+            nave.coordenadas.forEach(coord => {
+                const cubo = cubos.find(c => 
+                    c.userData.x === coord.x && 
+                    c.userData.y === coord.y && 
+                    c.userData.z === coord.z
+                );
+                if (cubo) {
+                    cubo.material = cubo.userData.materialOriginal;
+                    cubo.userData.estado = 'vacio';
+                    cubo.userData.propietario = null;
+                    cubo.userData.naveId = null;
+                }
+            });
+            
+            jugador.naves.splice(naveIndex, 1);
+            
+            actualizarPanelFlota();
+            mostrarNotificacion(`🗑️ Nave eliminada`, 1500);
+            
+            if (estadoJuego.menuColocacionAbierto) {
+                actualizarPreview();
+            }
+        }
+
+        // ============================================
+        // MENÚ DE COLOCACIÓN (NUEVO)
+        // ============================================
         let tamañoNave = 2;
         let direccionNave = 'X';
 
-        const modeAttack = document.getElementById('mode-attack');
-        const modePlace = document.getElementById('mode-place');
-        const placementPanel = document.getElementById('placement-panel');
-        const actionBtn = document.getElementById('action-btn');
+        const btnColocarNave = document.getElementById('btn-colocar-nave');
+        const menuColocacion = document.getElementById('menu-colocacion');
+        const btnColocarEsta = document.getElementById('btn-colocar-esta');
+        const btnFinalizar = document.getElementById('btn-finalizar');
         const statusIndicator = document.getElementById('status-indicator');
-        const confirmBtn = document.getElementById('confirm-btn');
+        const btnAtacar = document.getElementById('btn-atacar');
+        const startBattleBtn = document.getElementById('start-battle-btn');
+        const hudBatalla = document.getElementById('hud-batalla');
 
-        modeAttack.addEventListener('click', () => {
-            modoActual = 'atacar';
-            modeAttack.classList.add('active');
-            modePlace.classList.remove('active');
-            placementPanel.classList.remove('visible');
-            confirmBtn.classList.remove('visible');
-            actionBtn.textContent = 'Atacar';
-            actionBtn.style.background = '#0066ff';
-            statusIndicator.classList.remove('visible');
-            limpiarPreview();
-        });
+        // Mostrar botón "Colocar Nave" al inicio
+        btnColocarNave.classList.add('visible');
 
-        modePlace.addEventListener('click', () => {
-            modoActual = 'colocar';
-            modePlace.classList.add('active');
-            modeAttack.classList.remove('active');
-            placementPanel.classList.add('visible');
-            confirmBtn.classList.add('visible');
-            actionBtn.textContent = 'Colocar';
-            actionBtn.style.background = '#00cc66';
+        btnColocarNave.addEventListener('click', () => {
+            const navesColocadas = estadoJuego.jugadores[1].naves.length;
+            if (navesColocadas >= REGLAS.totalNaves) {
+                mostrarNotificacion('⚠️ Ya colocaste todas tus naves', 2000);
+                return;
+            }
+            
+            estadoJuego.menuColocacionAbierto = true;
+            btnColocarNave.classList.remove('visible');
+            menuColocacion.classList.add('visible');
             actualizarPreview();
         });
 
-        // Botón de confirmar (check) - vuelve a modo atacar manteniendo las naves
-        confirmBtn.addEventListener('click', () => {
-            modoActual = 'atacar';
-            modeAttack.classList.add('active');
-            modePlace.classList.remove('active');
-            placementPanel.classList.remove('visible');
-            confirmBtn.classList.remove('visible');
-            actionBtn.textContent = 'Atacar';
-            actionBtn.style.background = '#0066ff';
-            statusIndicator.classList.remove('visible');
+        btnColocarEsta.addEventListener('click', () => {
+            ejecutarColocacion();
+        });
+
+        btnFinalizar.addEventListener('click', () => {
+            const navesColocadas = estadoJuego.jugadores[1].naves.length;
+            if (navesColocadas < REGLAS.totalNaves) {
+                mostrarNotificacion(`⚠️ Te faltan ${REGLAS.totalNaves - navesColocadas} naves`, 2000);
+                return;
+            }
+            
+            // Cerrar menú de colocación
+            estadoJuego.menuColocacionAbierto = false;
+            menuColocacion.classList.remove('visible');
             limpiarPreview();
-            mostrarNotificacion('✅ Colocación confirmada - Modo Atacar', 2000);
+            statusIndicator.classList.remove('visible');
+            
+            // Colocar naves de la IA
+            colocarNavesIA();
+            
+            // Mostrar botón de iniciar batalla
+            startBattleBtn.classList.add('visible');
+            mostrarNotificacion('✅ Flotas listas. ¡Inicia la batalla!', 2500);
         });
 
         document.querySelectorAll('[data-size]').forEach(btn => {
@@ -626,7 +1069,7 @@
                 document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 tamañoNave = parseInt(btn.dataset.size);
-                if (modoActual === 'colocar') actualizarPreview();
+                if (estadoJuego.menuColocacionAbierto) actualizarPreview();
             });
         });
 
@@ -635,10 +1078,13 @@
                 document.querySelectorAll('[data-direction]').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 direccionNave = btn.dataset.direction;
-                if (modoActual === 'colocar') actualizarPreview();
+                if (estadoJuego.menuColocacionAbierto) actualizarPreview();
             });
         });
 
+        // ============================================
+        // NOTIFICACIONES
+        // ============================================
         function mostrarNotificacion(mensaje, duracion = 2000) {
             const notification = document.getElementById('notification');
             notification.textContent = mensaje;
@@ -648,6 +1094,9 @@
             }, duracion);
         }
 
+        // ============================================
+        // PREVIEW Y VALIDACIÓN
+        // ============================================
         function calcularCoordenadasNave() {
             const xInicial = valores.X.actual;
             const yInicial = valores.Y.actual;
@@ -676,8 +1125,7 @@
             const fueraDeRango = coordenadasNave.some(coord => {
                 return coord.x >= DIMENSION_X || coord.y >= DIMENSION_Y || coord.z >= DIMENSION_Z;
             });
-            
-            if (fueraDeRango) return false;
+            if (fueraDeRango) return { valida: false, razon: 'Fuera del tablero' };
             
             const casillasOcupadas = coordenadasNave.some(coord => {
                 const cubo = cubos.find(c => 
@@ -685,29 +1133,54 @@
                     c.userData.y === coord.y && 
                     c.userData.z === coord.z
                 );
-                return cubo && cubo.userData.estado === 'ocupado';
+                return cubo && (cubo.userData.estado === 'ocupado' || cubo.userData.estado === 'impactado');
             });
+            if (casillasOcupadas) return { valida: false, razon: 'Casillas ocupadas' };
             
-            return !casillasOcupadas;
+            if (estadoJuego.fase === 'colocacion') {
+                const nivel = coordenadasNave[0].z + 1;
+                const navesHumanas = estadoJuego.jugadores[1].naves;
+                
+                if (navesHumanas.length >= REGLAS.totalNaves) {
+                    return { valida: false, razon: 'Ya tienes 5 naves' };
+                }
+                
+                const tamano2 = navesHumanas.filter(n => n.tamaño === 2).length;
+                const tamano3 = navesHumanas.filter(n => n.tamaño === 3).length;
+                
+                if (tamañoNave === 2 && tamano2 >= REGLAS.navesTamano2) {
+                    return { valida: false, razon: 'Ya tienes 3 naves de 2' };
+                }
+                if (tamañoNave === 3 && tamano3 >= REGLAS.navesTamano3) {
+                    return { valida: false, razon: 'Ya tienes 2 naves de 3' };
+                }
+                
+                const navesEnNivel = navesHumanas.filter(n => n.nivel === nivel).length;
+                if (navesEnNivel >= REGLAS.maxNavesPorNivel) {
+                    return { valida: false, razon: `Máx ${REGLAS.maxNavesPorNivel} naves por nivel` };
+                }
+            }
+            
+            return { valida: true, razon: '' };
         }
 
         function actualizarPreview() {
             limpiarPreview();
             
             const coordenadasNave = calcularCoordenadasNave();
-            const esValida = validarNave(coordenadasNave);
+            const resultado = validarNave(coordenadasNave);
             
             statusIndicator.classList.add('visible');
-            if (esValida) {
+            if (resultado.valida) {
                 statusIndicator.textContent = '✓ Posición válida';
                 statusIndicator.classList.add('valid');
                 statusIndicator.classList.remove('invalid');
-                actionBtn.classList.remove('invalid');
+                btnColocarEsta.disabled = false;
             } else {
-                statusIndicator.textContent = '✗ Posición inválida';
+                statusIndicator.textContent = `✗ ${resultado.razon}`;
                 statusIndicator.classList.add('invalid');
                 statusIndicator.classList.remove('valid');
-                actionBtn.classList.add('invalid');
+                btnColocarEsta.disabled = true;
             }
             
             coordenadasNave.forEach(coord => {
@@ -733,51 +1206,23 @@
             });
         }
 
-        actionBtn.addEventListener('click', () => {
-            if (modoActual === 'atacar') {
-                ejecutarAtaque();
-            } else {
-                ejecutarColocacion();
-            }
-        });
-
-        function ejecutarAtaque() {
-            const coordX = valores.X.opciones[valores.X.actual];
-            const coordY = valores.Y.opciones[valores.Y.actual];
-            const coordZ = valores.Z.opciones[valores.Z.actual];
-            const valor = `${coordX},${coordY},${coordZ}`;
-            
-            const cuboObjetivo = cubos.find(c => c.userData.coordenada === valor);
-            
-            if (cuboObjetivo) {
-                if (cuboObjetivo.userData.estado === 'vacio') {
-                    cuboObjetivo.material = cuboObjetivo.userData.materialOcupado;
-                    cuboObjetivo.userData.estado = 'ocupado';
-                    mostrarNotificacion(`💥 ¡Impacto en ${valor}!`);
-                } else if (cuboObjetivo.userData.estado === 'ocupado') {
-                    cuboObjetivo.material = materialVacio;
-                    cuboObjetivo.userData.estado = 'vacio';
-                    mostrarNotificacion(`🔄 ${valor} liberado`);
-                }
-                
-                cuboObjetivo.scale.set(1.15, 1.15, 1.15);
-                setTimeout(() => {
-                    cuboObjetivo.scale.set(1, 1, 1);
-                }, 200);
-            }
-        }
-
+        // ============================================
+        // COLOCACIÓN DE NAVES
+        // ============================================
         function ejecutarColocacion() {
             const coordenadasNave = calcularCoordenadasNave();
+            const resultado = validarNave(coordenadasNave);
             
-            if (!validarNave(coordenadasNave)) {
-                mostrarNotificacion(`❌ Posición inválida`);
-                actionBtn.classList.add('error');
-                setTimeout(() => actionBtn.classList.remove('error'), 400);
+            if (!resultado.valida) {
+                mostrarNotificacion(`❌ ${resultado.razon}`);
                 return;
             }
             
             const nivel = valores.Z.actual + 1;
+            const naveId = ++naveIdCounter;
+            const nave = new Nave(naveId, 1, tamañoNave, nivel, coordenadasNave);
+            estadoJuego.jugadores[1].naves.push(nave);
+            
             const materialNave = new THREE.MeshPhysicalMaterial({
                 color: coloresPorNivel[valores.Z.actual],
                 transparent: true,
@@ -798,6 +1243,8 @@
                 if (cubo) {
                     cubo.material = materialNave;
                     cubo.userData.estado = 'ocupado';
+                    cubo.userData.propietario = 1;
+                    cubo.userData.naveId = naveId;
                     
                     setTimeout(() => {
                         cubo.scale.set(1.2, 1.2, 1.2);
@@ -808,12 +1255,353 @@
                 }
             });
             
-            mostrarNotificacion(`✅ Nave de ${tamañoNave} casillas colocada en nivel ${nivel}`);
+            const restantes = REGLAS.totalNaves - estadoJuego.jugadores[1].naves.length;
+            mostrarNotificacion(`✅ Nave colocada. Faltan ${restantes}`);
+            
+            actualizarPanelFlota();
+            
+            // Si completó todas las naves, cerrar menú automáticamente
+            if (restantes === 0) {
+                setTimeout(() => {
+                    btnFinalizar.click();
+                }, 1000);
+            } else {
+                // Actualizar preview para la siguiente nave
+                setTimeout(() => {
+                    actualizarPreview();
+                }, 500);
+            }
+        }
+
+        // Colocación automática de la IA
+        function colocarNavesIA() {
+            let navesColocadas = 0;
+            let intentos = 0;
+            const maxIntentos = 200;
+            const navesPorNivelIA = {};
+            let tamano2IA = 0;
+            let tamano3IA = 0;
+            
+            while (navesColocadas < REGLAS.totalNaves && intentos < maxIntentos) {
+                intentos++;
+                
+                let tamañoIA;
+                if (tamano2IA < REGLAS.navesTamano2 && tamano3IA < REGLAS.navesTamano3) {
+                    tamañoIA = Math.random() < 0.5 ? 2 : 3;
+                } else if (tamano2IA < REGLAS.navesTamano2) {
+                    tamañoIA = 2;
+                } else {
+                    tamañoIA = 3;
+                }
+                
+                const direccionIA = Math.random() < 0.5 ? 'X' : 'Z';
+                const xIA = Math.floor(Math.random() * DIMENSION_X);
+                const yIA = Math.floor(Math.random() * DIMENSION_Y);
+                const zIA = Math.floor(Math.random() * DIMENSION_Z);
+                
+                const coordenadasNave = [];
+                for (let i = 0; i < tamañoIA; i++) {
+                    let x = xIA, y = yIA, z = zIA;
+                    if (direccionIA === 'X') x = xIA + i;
+                    else y = yIA + i;
+                    coordenadasNave.push({ x, y, z });
+                }
+                
+                const fueraDeRango = coordenadasNave.some(c => 
+                    c.x >= DIMENSION_X || c.y >= DIMENSION_Y || c.z >= DIMENSION_Z);
+                if (fueraDeRango) continue;
+                
+                const casillasOcupadas = coordenadasNave.some(coord => {
+                    const cubo = cubos.find(c => 
+                        c.userData.x === coord.x && 
+                        c.userData.y === coord.y && 
+                        c.userData.z === coord.z
+                    );
+                    return cubo && (cubo.userData.estado === 'ocupado' || cubo.userData.propietario === 2);
+                });
+                if (casillasOcupadas) continue;
+                
+                const nivel = zIA + 1;
+                const navesEnNivel = navesPorNivelIA[nivel] || 0;
+                if (navesEnNivel >= REGLAS.maxNavesPorNivel) continue;
+                
+                const naveId = ++naveIdCounter;
+                const nave = new Nave(naveId, 2, tamañoIA, nivel, coordenadasNave);
+                estadoJuego.jugadores[2].naves.push(nave);
+                
+                const materialNave = new THREE.MeshPhysicalMaterial({
+                    color: coloresPorNivel[zIA],
+                    transparent: true,
+                    opacity: 0.85,
+                    roughness: 0.1,
+                    metalness: 0.3,
+                    transmission: 0.1,
+                    thickness: 1
+                });
+                
+                coordenadasNave.forEach(coord => {
+                    const cubo = cubos.find(c => 
+                        c.userData.x === coord.x && 
+                        c.userData.y === coord.y && 
+                        c.userData.z === coord.z
+                    );
+                    if (cubo) {
+                        cubo.material = materialNave;
+                        cubo.userData.estado = 'ocupado';
+                        cubo.userData.propietario = 2;
+                        cubo.userData.naveId = naveId;
+                    }
+                });
+                
+                navesPorNivelIA[nivel] = (navesPorNivelIA[nivel] || 0) + 1;
+                if (tamañoIA === 2) tamano2IA++;
+                else tamano3IA++;
+                navesColocadas++;
+            }
+            
+            console.log(`🤖 IA colocó ${navesColocadas} naves en ${intentos} intentos`);
+        }
+
+        // ============================================
+        // SISTEMA DE BATALLA
+        // ============================================
+        startBattleBtn.addEventListener('click', () => {
+            iniciarBatalla();
+        });
+
+        function iniciarBatalla() {
+            estadoJuego.fase = 'batalla';
+            estadoJuego.jugadorActual = 1;
+            estadoJuego.lanzamientosRestantes = 3;
+            
+            // Ocultar controles de colocación
+            startBattleBtn.classList.remove('visible');
+            btnColocarNave.classList.remove('visible');
+            menuColocacion.classList.remove('visible');
+            
+            // Ocultar panel de flota en batalla
+            document.getElementById('flota-panel').style.display = 'none';
+            
+            // Mostrar HUD y botón atacar
+            hudBatalla.classList.add('visible');
+            btnAtacar.classList.add('visible');
+            
+            actualizarHUD();
+            mostrarNotificacion('⚔️ ¡Que comience la batalla!', 2500);
+        }
+
+        function actualizarHUD() {
+            const jugador = estadoJuego.jugadores[estadoJuego.jugadorActual];
+            document.getElementById('turno-jugador').textContent = 
+                `Turno: ${jugador.nombre}`;
+            
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (i <= estadoJuego.lanzamientosRestantes) {
+                    dot.classList.remove('usado');
+                } else {
+                    dot.classList.add('usado');
+                }
+            }
+            
+            // Mostrar jugadores eliminados
+            const eliminados = [];
+            for (let id of [1, 2]) {
+                const j = estadoJuego.jugadores[id];
+                const todasHundidas = j.naves.length > 0 && j.naves.every(n => n.hundida);
+                if (todasHundidas && !j.eliminado) {
+                    j.eliminado = true;
+                }
+                if (j.eliminado) {
+                    eliminados.push(`💀 ${j.nombre}`);
+                }
+            }
+            
+            const divEliminados = document.getElementById('jugadores-eliminados');
+            divEliminados.textContent = eliminados.length > 0 
+                ? `Eliminados: ${eliminados.join(' | ')}` 
+                : '';
+        }
+
+        btnAtacar.addEventListener('click', () => {
+            if (estadoJuego.fase === 'batalla' && estadoJuego.jugadorActual === 1) {
+                ejecutarAtaque();
+            }
+        });
+
+        function ejecutarAtaque() {
+            if (estadoJuego.fase !== 'batalla') return;
+            if (estadoJuego.lanzamientosRestantes <= 0) return;
+            
+            const coordX = valores.X.actual;
+            const coordY = valores.Y.actual;
+            const coordZ = valores.Z.actual;
+            const coordKey = `${coordX},${coordY},${coordZ}`;
+            
+            const cuboObjetivo = cubos.find(c => 
+                c.userData.x === coordX && 
+                c.userData.y === coordY && 
+                c.userData.z === coordZ
+            );
+            
+            if (!cuboObjetivo) return;
+            
+            estadoJuego.coordenadasAtacadas.add(coordKey);
+            estadoJuego.lanzamientosRestantes--;
+            
+            let impacto = false;
+            
+            if (cuboObjetivo.userData.propietario !== null && 
+                cuboObjetivo.userData.propietario !== estadoJuego.jugadorActual) {
+                
+                const naveId = cuboObjetivo.userData.naveId;
+                const naveEnemiga = estadoJuego.jugadores[cuboObjetivo.userData.propietario].naves
+                    .find(n => n.id === naveId);
+                
+                if (naveEnemiga && !naveEnemiga.hundida) {
+                    if (cuboObjetivo.userData.estado === 'ocupado') {
+                        naveEnemiga.recibirImpacto();
+                        impacto = true;
+                        
+                        if (naveEnemiga.hundida) {
+                            cuboObjetivo.material = new THREE.MeshPhysicalMaterial({
+                                color: 0x333333,
+                                transparent: true,
+                                opacity: 0.5,
+                                roughness: 0.8
+                            });
+                            cuboObjetivo.userData.estado = 'hundido';
+                            mostrarNotificacion(`💀 ¡Nave enemiga hundida!`, 2500);
+                        } else {
+                            const colorNivel = coloresPorNivel[cuboObjetivo.userData.z];
+                            cuboObjetivo.material = new THREE.MeshPhysicalMaterial({
+                                color: colorNivel,
+                                transparent: true,
+                                opacity: 0.95,
+                                emissive: colorNivel,
+                                emissiveIntensity: 0.5,
+                                roughness: 0.1,
+                                metalness: 0.3
+                            });
+                            cuboObjetivo.userData.estado = 'impactado';
+                            mostrarNotificacion(`💥 ¡Impacto! Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
+                        }
+                        
+                        cuboObjetivo.scale.set(1.2, 1.2, 1.2);
+                        setTimeout(() => {
+                            cuboObjetivo.scale.set(1, 1, 1);
+                        }, 200);
+                    }
+                }
+            } else if (cuboObjetivo.userData.propietario === estadoJuego.jugadorActual) {
+                mostrarNotificacion(`🛡️ Inmunidad propia`, 1500);
+            } else {
+                mostrarNotificacion(`💦 Agua - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
+            }
+            
+            actualizarHUD();
+            
+            if (verificarVictoria()) return;
+            
+            if (!impacto || estadoJuego.lanzamientosRestantes <= 0) {
+                setTimeout(() => {
+                    pasarTurno();
+                }, 1800);
+            }
+        }
+
+        function pasarTurno() {
+            estadoJuego.jugadorActual = estadoJuego.jugadorActual === 1 ? 2 : 1;
+            estadoJuego.lanzamientosRestantes = 3;
+            actualizarHUD();
+            
+            const jugadorActual = estadoJuego.jugadores[estadoJuego.jugadorActual];
+            mostrarNotificacion(`🎯 Turno de ${jugadorActual.nombre}`, 1500);
+            
+            if (jugadorActual.esIA) {
+                setTimeout(() => {
+                    turnoIA();
+                }, 2000);
+            }
+        }
+
+        function turnoIA() {
+            if (estadoJuego.fase !== 'batalla') return;
+            if (estadoJuego.jugadorActual !== 2) return;
+            
+            const coordenadasDisponibles = [];
+            for (let x = 0; x < DIMENSION_X; x++) {
+                for (let y = 0; y < DIMENSION_Y; y++) {
+                    for (let z = 0; z < DIMENSION_Z; z++) {
+                        const key = `${letras[x]},${y+1},L${z+1}`;
+                        if (!estadoJuego.coordenadasAtacadas.has(key)) {
+                            coordenadasDisponibles.push({ x, y, z, key });
+                        }
+                    }
+                }
+            }
+            
+            if (coordenadasDisponibles.length === 0) return;
+            
+            const coordenadaIA = coordenadasDisponibles[
+                Math.floor(Math.random() * coordenadasDisponibles.length)
+            ];
+            
+            valores.X.actual = coordenadaIA.x;
+            valores.X.esfera.textContent = valores.X.opciones[coordenadaIA.x];
+            valores.Y.actual = coordenadaIA.y;
+            valores.Y.esfera.textContent = valores.Y.opciones[coordenadaIA.y];
+            valores.Z.actual = coordenadaIA.z;
+            valores.Z.esfera.textContent = valores.Z.opciones[coordenadaIA.z];
             
             setTimeout(() => {
-                actualizarPreview();
-            }, 500);
+                ejecutarAtaque();
+                
+                if (estadoJuego.lanzamientosRestantes > 0 && estadoJuego.jugadorActual === 2) {
+                    setTimeout(() => turnoIA(), 1500);
+                }
+            }, 1000);
         }
+
+        function verificarVictoria() {
+            for (let idJugador of [1, 2]) {
+                const jugador = estadoJuego.jugadores[idJugador];
+                const todasHundidas = jugador.naves.length > 0 && 
+                    jugador.naves.every(n => n.hundida);
+                
+                if (todasHundidas) {
+                    const ganador = idJugador === 1 ? 2 : 1;
+                    mostrarVictoria(ganador);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function mostrarVictoria(idGanador) {
+            estadoJuego.fase = 'terminado';
+            
+            const victoriaScreen = document.getElementById('victoria-screen');
+            const titulo = document.getElementById('victoria-titulo');
+            const mensaje = document.getElementById('victoria-mensaje');
+            
+            if (idGanador === 1) {
+                titulo.textContent = '🏆 ¡VICTORIA!';
+                titulo.style.color = '#00cc66';
+                mensaje.textContent = 'Has derrotado a la IA';
+            } else {
+                titulo.textContent = '💀 DERROTA';
+                titulo.style.color = '#ff3333';
+                mensaje.textContent = 'La IA ha ganado esta vez';
+            }
+            
+            victoriaScreen.classList.add('visible');
+        }
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        actualizarPanelFlota();
 
         const UMBRAL_ZOOM = 15;
 
