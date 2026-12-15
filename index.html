@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - Interfaz Limpia</title>
+    <title>Pecera Volatil 1 - Turnos Corregidos</title>
     <style>
         body { 
             margin: 0; 
@@ -13,9 +13,6 @@
         }
         #canvas-container { width: 100vw; height: 100vh; }
         
-        /* ============================================ */
-        /* ESFERAS DE CONTROL                           */
-        /* ============================================ */
         #sphere-controls {
             position: absolute;
             top: 90px;
@@ -37,7 +34,7 @@
                 0 4px 10px rgba(0,0,0,0.4);
             cursor: ns-resize;
             user-select: none;
-            transition: transform 0.1s;
+            transition: all 0.3s;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -48,10 +45,13 @@
             text-shadow: 0 1px 3px rgba(0,0,0,0.6);
         }
         .sphere:active { transform: scale(0.95); }
+        .sphere.hidden { 
+            opacity: 0; 
+            pointer-events: none;
+            height: 0;
+            margin: 0;
+        }
         
-        /* ============================================ */
-        /* TOGGLE DE NIVELES                            */
-        /* ============================================ */
         #level-toggles {
             position: absolute;
             top: 90px;
@@ -73,9 +73,6 @@
         .level-toggle:hover { transform: scale(1.2); }
         .level-toggle.hidden { opacity: 0.25; transform: scale(0.7); }
         
-        /* ============================================ */
-        /* HUD DE BATALLA (NUEVO - arriba centro)       */
-        /* ============================================ */
         #hud-batalla {
             position: absolute;
             top: 10px;
@@ -130,9 +127,6 @@
             min-height: 16px;
         }
         
-        /* ============================================ */
-        /* PANEL DE FLOTA (PLEGABLE Y TRANSPARENTE)     */
-        /* ============================================ */
         #flota-panel {
             position: absolute;
             bottom: 90px;
@@ -165,9 +159,7 @@
             font-size: 12px;
             transition: transform 0.3s;
         }
-        .flota-toggle-icon.collapsed {
-            transform: rotate(-90deg);
-        }
+        .flota-toggle-icon.collapsed { transform: rotate(-90deg); }
         
         .flota-body {
             margin-top: 6px;
@@ -183,9 +175,7 @@
             overflow-y: auto;
             transition: all 0.3s;
         }
-        .flota-body.collapsed {
-            display: none;
-        }
+        .flota-body.collapsed { display: none; }
         
         .flota-contador {
             font-size: 11px;
@@ -230,9 +220,6 @@
             transform: scale(1.1);
         }
         
-        /* ============================================ */
-        /* MENÚ DE COLOCACIÓN (NUEVO - organizado)      */
-        /* ============================================ */
         #menu-colocacion {
             position: absolute;
             bottom: 30px;
@@ -323,9 +310,6 @@
         }
         .btn-finalizar:hover { background: #0052cc; }
         
-        /* ============================================ */
-        /* BOTONES PRINCIPALES                          */
-        /* ============================================ */
         #btn-colocar-nave {
             position: absolute;
             bottom: 30px;
@@ -367,6 +351,10 @@
         }
         #btn-atacar.visible { display: block; }
         #btn-atacar:active { transform: translateX(-50%) translateY(2px); }
+        #btn-atacar:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
         
         #start-battle-btn {
             position: absolute;
@@ -395,9 +383,6 @@
             50% { box-shadow: 0 4px 25px rgba(255,0,0,0.7); }
         }
         
-        /* ============================================ */
-        /* ETIQUETAS Y NOTIFICACIONES                   */
-        /* ============================================ */
         .label {
             color: #ffffff;
             font-family: 'Courier New', monospace;
@@ -478,9 +463,6 @@
         #status-indicator.valid { background: rgba(0, 204, 102, 0.9); }
         #status-indicator.invalid { background: rgba(255, 51, 51, 0.9); }
         
-        /* ============================================ */
-        /* PANTALLA DE VICTORIA                         */
-        /* ============================================ */
         #victoria-screen {
             position: absolute;
             top: 0; left: 0;
@@ -521,7 +503,7 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        6×4×6 | 5 naves (3×2 + 2×3) | Máx 2/nivel
+        Ataques (X,Y) | Bomba cae por Z (vertical)
     </div>
     
     <div id="leyenda">
@@ -534,7 +516,6 @@
         <div class="color-item"><div class="color-box" style="background: #9900cc;"></div>L6 Violeta</div>
     </div>
 
-    <!-- HUD de Batalla (NUEVO) -->
     <div id="hud-batalla">
         <div class="hud-fila">
             <div class="hud-turno" id="turno-jugador">Turno: Humano</div>
@@ -562,7 +543,6 @@
         <div class="level-toggle" data-level="6" style="background: #9900cc;"></div>
     </div>
 
-    <!-- Panel de Flota Plegable (NUEVO) -->
     <div id="flota-panel">
         <div class="flota-header" id="flota-header">
             <span class="flota-titulo">🚢 Tu Flota</span>
@@ -576,10 +556,8 @@
         </div>
     </div>
 
-    <!-- Botón principal "Colocar Nave" (NUEVO) -->
     <button id="btn-colocar-nave">🚢 Colocar Nave</button>
 
-    <!-- Menú de Colocación Organizado (NUEVO) -->
     <div id="menu-colocacion">
         <div class="menu-fila">
             <span class="menu-label">Tamaño:</span>
@@ -597,7 +575,7 @@
         </div>
     </div>
 
-    <button id="btn-atacar">💥 Atacar</button>
+    <button id="btn-atacar">💣 Lanzar Bomba</button>
     <button id="start-battle-btn">⚔️ Iniciar Batalla</button>
 
     <div id="status-indicator"></div>
@@ -625,9 +603,6 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-        // ============================================
-        // REGLAS DEL JUEGO
-        // ============================================
         const REGLAS = {
             totalNaves: 5,
             navesTamano2: 3,
@@ -635,11 +610,8 @@
             maxNavesPorNivel: 2
         };
 
-        // ============================================
-        // ESTADO GLOBAL DEL JUEGO
-        // ============================================
         const estadoJuego = {
-            fase: 'colocacion', // 'colocacion' | 'batalla' | 'terminado'
+            fase: 'colocacion',
             jugadorActual: 1,
             lanzamientosRestantes: 3,
             menuColocacionAbierto: false,
@@ -647,7 +619,7 @@
                 1: { nombre: 'Humano', esIA: false, naves: [], navesHundidas: 0, eliminado: false },
                 2: { nombre: 'IA', esIA: true, naves: [], navesHundidas: 0, eliminado: false }
             },
-            coordenadasAtacadas: new Set()
+            columnasReveladas: {}
         };
 
         class Nave {
@@ -671,9 +643,6 @@
 
         let naveIdCounter = 0;
 
-        // ============================================
-        // CONFIGURACIÓN THREE.JS
-        // ============================================
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
 
@@ -709,9 +678,6 @@
         backLight.position.set(-5, -5, -5);
         scene.add(backLight);
 
-        // ============================================
-        // CREACIÓN DE LA MALLA
-        // ============================================
         const DIMENSION_X = 6;
         const DIMENSION_Y = 4;
         const DIMENSION_Z = 6;
@@ -742,6 +708,24 @@
             thickness: 0.5
         });
 
+        const materialReveladoVacio = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.45,
+            roughness: 0.2,
+            metalness: 0.0,
+            transmission: 0.3,
+            thickness: 0.5
+        });
+
+        const materialHundido = new THREE.MeshPhysicalMaterial({
+            color: 0x333333,
+            transparent: true,
+            opacity: 0.6,
+            roughness: 0.8,
+            metalness: 0.2
+        });
+
         const materialPreview = new THREE.MeshPhysicalMaterial({
             color: 0x888888,
             transparent: true,
@@ -752,32 +736,35 @@
             thickness: 0.5
         });
 
-        for (let nivel = 0; nivel < DIMENSION_Z; nivel++) {
+        for (let z = 0; z < DIMENSION_Z; z++) {
             for (let y = 0; y < DIMENSION_Y; y++) {
                 for (let x = 0; x < DIMENSION_X; x++) {
                     const cubo = new THREE.Mesh(geometria, materialVacio.clone());
                     
                     cubo.position.set(
                         x * espaciado - offsetX,
-                        (DIMENSION_Z - 1 - nivel) * espaciado - offsetY,
+                        (DIMENSION_Z - 1 - z) * espaciado - offsetY,
                         y * espaciado - offsetZ
                     );
 
                     const coordX = letras[x];
                     const coordY = y + 1;
-                    const coordZ = `L${nivel + 1}`;
+                    const coordZ = `L${z + 1}`;
                     const coordenadaCompleta = `${coordX},${coordY},${coordZ}`;
 
                     cubo.userData = {
                         coordenada: coordenadaCompleta,
                         estado: 'vacio',
-                        nivel: nivel + 1,
+                        nivel: z + 1,
+                        fila: y + 1,
+                        columna: x,
                         materialOriginal: materialVacio.clone(),
                         x: x,
                         y: y,
-                        z: nivel,
+                        z: z,
                         propietario: null,
-                        naveId: null
+                        naveId: null,
+                        materialNave: null
                     };
 
                     const div = document.createElement('div');
@@ -794,9 +781,6 @@
             }
         }
 
-        // ============================================
-        // SISTEMA DE ESFERAS
-        // ============================================
         const valores = {
             X: { actual: 0, opciones: letras, esfera: document.getElementById('sphereX') },
             Y: { actual: 0, opciones: ['1', '2', '3', '4'], esfera: document.getElementById('sphereY') },
@@ -854,9 +838,6 @@
             document.removeEventListener('touchend', terminarArrastre);
         }
 
-        // ============================================
-        // TOGGLE DE NIVELES
-        // ============================================
         const nivelesVisibles = new Set([1, 2, 3, 4, 5, 6]);
 
         document.querySelectorAll('.level-toggle').forEach(toggle => {
@@ -881,9 +862,6 @@
             });
         }
 
-        // ============================================
-        // PANEL DE FLOTA PLEGABLE (NUEVO)
-        // ============================================
         const flotaHeader = document.getElementById('flota-header');
         const flotaBody = document.getElementById('flota-body');
         const flotaIcon = document.getElementById('flota-icon');
@@ -927,10 +905,6 @@
                 if (nave.hundida) div.classList.add('hundida');
                 div.style.borderLeftColor = `#${coloresPorNivel[nave.nivel - 1].toString(16).padStart(6, '0')}`;
                 
-                const coordInicial = nave.coordenadas[0];
-                const direccion = nave.coordenadas.length > 1 && nave.coordenadas[1].x !== coordInicial.x ? 'X' : 'Z';
-                
-                // Estado visual
                 let estadoTexto = '';
                 if (nave.hundida) estadoTexto = '💀';
                 else if (nave.casillasImpactadas > 0) estadoTexto = `⚡${nave.casillasImpactadas}/${nave.tamaño}`;
@@ -995,6 +969,7 @@
                     cubo.userData.estado = 'vacio';
                     cubo.userData.propietario = null;
                     cubo.userData.naveId = null;
+                    cubo.userData.materialNave = null;
                 }
             });
             
@@ -1008,9 +983,6 @@
             }
         }
 
-        // ============================================
-        // MENÚ DE COLOCACIÓN (NUEVO)
-        // ============================================
         let tamañoNave = 2;
         let direccionNave = 'X';
 
@@ -1023,7 +995,6 @@
         const startBattleBtn = document.getElementById('start-battle-btn');
         const hudBatalla = document.getElementById('hud-batalla');
 
-        // Mostrar botón "Colocar Nave" al inicio
         btnColocarNave.classList.add('visible');
 
         btnColocarNave.addEventListener('click', () => {
@@ -1050,16 +1021,13 @@
                 return;
             }
             
-            // Cerrar menú de colocación
             estadoJuego.menuColocacionAbierto = false;
             menuColocacion.classList.remove('visible');
             limpiarPreview();
             statusIndicator.classList.remove('visible');
             
-            // Colocar naves de la IA
             colocarNavesIA();
             
-            // Mostrar botón de iniciar batalla
             startBattleBtn.classList.add('visible');
             mostrarNotificacion('✅ Flotas listas. ¡Inicia la batalla!', 2500);
         });
@@ -1082,9 +1050,6 @@
             });
         });
 
-        // ============================================
-        // NOTIFICACIONES
-        // ============================================
         function mostrarNotificacion(mensaje, duracion = 2000) {
             const notification = document.getElementById('notification');
             notification.textContent = mensaje;
@@ -1094,9 +1059,6 @@
             }, duracion);
         }
 
-        // ============================================
-        // PREVIEW Y VALIDACIÓN
-        // ============================================
         function calcularCoordenadasNave() {
             const xInicial = valores.X.actual;
             const yInicial = valores.Y.actual;
@@ -1206,9 +1168,6 @@
             });
         }
 
-        // ============================================
-        // COLOCACIÓN DE NAVES
-        // ============================================
         function ejecutarColocacion() {
             const coordenadasNave = calcularCoordenadasNave();
             const resultado = validarNave(coordenadasNave);
@@ -1245,6 +1204,7 @@
                     cubo.userData.estado = 'ocupado';
                     cubo.userData.propietario = 1;
                     cubo.userData.naveId = naveId;
+                    cubo.userData.materialNave = materialNave;
                     
                     setTimeout(() => {
                         cubo.scale.set(1.2, 1.2, 1.2);
@@ -1260,20 +1220,17 @@
             
             actualizarPanelFlota();
             
-            // Si completó todas las naves, cerrar menú automáticamente
             if (restantes === 0) {
                 setTimeout(() => {
                     btnFinalizar.click();
                 }, 1000);
             } else {
-                // Actualizar preview para la siguiente nave
                 setTimeout(() => {
                     actualizarPreview();
                 }, 500);
             }
         }
 
-        // Colocación automática de la IA
         function colocarNavesIA() {
             let navesColocadas = 0;
             let intentos = 0;
@@ -1350,6 +1307,7 @@
                         cubo.userData.estado = 'ocupado';
                         cubo.userData.propietario = 2;
                         cubo.userData.naveId = naveId;
+                        cubo.userData.materialNave = materialNave;
                     }
                 });
                 
@@ -1358,13 +1316,8 @@
                 else tamano3IA++;
                 navesColocadas++;
             }
-            
-            console.log(`🤖 IA colocó ${navesColocadas} naves en ${intentos} intentos`);
         }
 
-        // ============================================
-        // SISTEMA DE BATALLA
-        // ============================================
         startBattleBtn.addEventListener('click', () => {
             iniciarBatalla();
         });
@@ -1374,20 +1327,33 @@
             estadoJuego.jugadorActual = 1;
             estadoJuego.lanzamientosRestantes = 3;
             
-            // Ocultar controles de colocación
             startBattleBtn.classList.remove('visible');
             btnColocarNave.classList.remove('visible');
             menuColocacion.classList.remove('visible');
             
-            // Ocultar panel de flota en batalla
             document.getElementById('flota-panel').style.display = 'none';
             
-            // Mostrar HUD y botón atacar
+            document.getElementById('sphereY').classList.add('hidden');
+            
+            valores.Z.opciones = ['1', '2', '3', '4'];
+            valores.Z.actual = 0;
+            valores.Z.esfera.textContent = '1';
+            
+            ocultarNavesEnemigas();
+            
             hudBatalla.classList.add('visible');
             btnAtacar.classList.add('visible');
             
             actualizarHUD();
             mostrarNotificacion('⚔️ ¡Que comience la batalla!', 2500);
+        }
+
+        function ocultarNavesEnemigas() {
+            cubos.forEach(cubo => {
+                if (cubo.userData.propietario === 2 && cubo.userData.estado === 'ocupado') {
+                    cubo.material = cubo.userData.materialOriginal;
+                }
+            });
         }
 
         function actualizarHUD() {
@@ -1404,7 +1370,6 @@
                 }
             }
             
-            // Mostrar jugadores eliminados
             const eliminados = [];
             for (let id of [1, 2]) {
                 const j = estadoJuego.jugadores[id];
@@ -1423,91 +1388,118 @@
                 : '';
         }
 
+        // CORREGIDO: El humano controla cuándo pasar turno
         btnAtacar.addEventListener('click', () => {
             if (estadoJuego.fase === 'batalla' && estadoJuego.jugadorActual === 1) {
-                ejecutarAtaque();
+                const impacto = lanzarBomba();
+                
+                if (!impacto || estadoJuego.lanzamientosRestantes <= 0) {
+                    btnAtacar.disabled = true;
+                    setTimeout(() => {
+                        pasarTurno();
+                    }, 2000);
+                }
             }
         });
 
-        function ejecutarAtaque() {
-            if (estadoJuego.fase !== 'batalla') return;
-            if (estadoJuego.lanzamientosRestantes <= 0) return;
+        // CORREGIDO: lanzarBomba() solo ejecuta el lanzamiento y retorna si hubo impacto
+        function lanzarBomba() {
+            if (estadoJuego.fase !== 'batalla') return false;
+            if (estadoJuego.lanzamientosRestantes <= 0) return false;
             
-            const coordX = valores.X.actual;
-            const coordY = valores.Y.actual;
-            const coordZ = valores.Z.actual;
-            const coordKey = `${coordX},${coordY},${coordZ}`;
+            const x = valores.X.actual;
+            const y = valores.Z.actual;
+            const columnaKey = `${x},${y}`;
             
-            const cuboObjetivo = cubos.find(c => 
-                c.userData.x === coordX && 
-                c.userData.y === coordY && 
-                c.userData.z === coordZ
-            );
+            const profundidadRevelada = estadoJuego.columnasReveladas[columnaKey] || 0;
             
-            if (!cuboObjetivo) return;
+            if (profundidadRevelada >= DIMENSION_Z) {
+                mostrarNotificacion('⚠️ Columna completamente revelada', 1500);
+                return false;
+            }
             
-            estadoJuego.coordenadasAtacadas.add(coordKey);
             estadoJuego.lanzamientosRestantes--;
             
             let impacto = false;
+            let nivelImpacto = -1;
             
-            if (cuboObjetivo.userData.propietario !== null && 
-                cuboObjetivo.userData.propietario !== estadoJuego.jugadorActual) {
+            for (let z = profundidadRevelada; z < DIMENSION_Z; z++) {
+                const cubo = cubos.find(c => 
+                    c.userData.x === x && 
+                    c.userData.y === y && 
+                    c.userData.z === z
+                );
                 
-                const naveId = cuboObjetivo.userData.naveId;
-                const naveEnemiga = estadoJuego.jugadores[cuboObjetivo.userData.propietario].naves
-                    .find(n => n.id === naveId);
+                if (!cubo) continue;
                 
-                if (naveEnemiga && !naveEnemiga.hundida) {
-                    if (cuboObjetivo.userData.estado === 'ocupado') {
-                        naveEnemiga.recibirImpacto();
-                        impacto = true;
-                        
-                        if (naveEnemiga.hundida) {
-                            cuboObjetivo.material = new THREE.MeshPhysicalMaterial({
-                                color: 0x333333,
-                                transparent: true,
-                                opacity: 0.5,
-                                roughness: 0.8
-                            });
-                            cuboObjetivo.userData.estado = 'hundido';
-                            mostrarNotificacion(`💀 ¡Nave enemiga hundida!`, 2500);
-                        } else {
-                            const colorNivel = coloresPorNivel[cuboObjetivo.userData.z];
-                            cuboObjetivo.material = new THREE.MeshPhysicalMaterial({
-                                color: colorNivel,
-                                transparent: true,
-                                opacity: 0.95,
-                                emissive: colorNivel,
-                                emissiveIntensity: 0.5,
-                                roughness: 0.1,
-                                metalness: 0.3
-                            });
-                            cuboObjetivo.userData.estado = 'impactado';
-                            mostrarNotificacion(`💥 ¡Impacto! Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
+                estadoJuego.columnasReveladas[columnaKey] = z + 1;
+                
+                if (cubo.userData.propietario !== null) {
+                    const propietario = cubo.userData.propietario;
+                    const naveId = cubo.userData.naveId;
+                    const nave = estadoJuego.jugadores[propietario].naves.find(n => n.id === naveId);
+                    
+                    if (propietario === estadoJuego.jugadorActual) {
+                        if (cubo.userData.estado === 'ocupado') {
+                            cubo.material = materialReveladoVacio;
+                            cubo.userData.estado = 'revelado-vacio';
                         }
-                        
-                        cuboObjetivo.scale.set(1.2, 1.2, 1.2);
-                        setTimeout(() => {
-                            cuboObjetivo.scale.set(1, 1, 1);
-                        }, 200);
+                        nivelImpacto = z + 1;
+                        break;
+                    } else {
+                        if (cubo.userData.estado === 'ocupado') {
+                            nave.recibirImpacto();
+                            impacto = true;
+                            nivelImpacto = z + 1;
+                            
+                            if (nave.hundida) {
+                                cubo.material = materialHundido;
+                                cubo.userData.estado = 'hundido';
+                                mostrarNotificacion(`💀 ¡Nave hundida en L${nivelImpacto}!`, 2500);
+                            } else {
+                                const colorNivel = coloresPorNivel[z];
+                                cubo.material = new THREE.MeshPhysicalMaterial({
+                                    color: colorNivel,
+                                    transparent: true,
+                                    opacity: 0.95,
+                                    emissive: colorNivel,
+                                    emissiveIntensity: 0.6,
+                                    roughness: 0.1,
+                                    metalness: 0.3,
+                                    transmission: 0.1,
+                                    thickness: 1
+                                });
+                                cubo.userData.estado = 'impactado';
+                                mostrarNotificacion(`💥 ¡Impacto en L${nivelImpacto}! Quedan ${estadoJuego.lanzamientosRestantes}`, 1800);
+                            }
+                            
+                            cubo.scale.set(1.25, 1.25, 1.25);
+                            setTimeout(() => {
+                                cubo.scale.set(1, 1, 1);
+                            }, 250);
+                        }
+                        break;
+                    }
+                } else {
+                    if (cubo.userData.estado === 'vacio') {
+                        cubo.material = materialReveladoVacio;
+                        cubo.userData.estado = 'revelado-vacio';
                     }
                 }
-            } else if (cuboObjetivo.userData.propietario === estadoJuego.jugadorActual) {
-                mostrarNotificacion(`🛡️ Inmunidad propia`, 1500);
-            } else {
+            }
+            
+            if (!impacto && nivelImpacto === -1) {
                 mostrarNotificacion(`💦 Agua - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
+            } else if (!impacto) {
+                mostrarNotificacion(`💦 Agua (L${nivelImpacto}) - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
             }
             
             actualizarHUD();
+            actualizarPanelFlota();
             
-            if (verificarVictoria()) return;
+            if (verificarVictoria()) return false;
             
-            if (!impacto || estadoJuego.lanzamientosRestantes <= 0) {
-                setTimeout(() => {
-                    pasarTurno();
-                }, 1800);
-            }
+            return impacto;
         }
 
         function pasarTurno() {
@@ -1522,45 +1514,56 @@
                 setTimeout(() => {
                     turnoIA();
                 }, 2000);
+            } else {
+                btnAtacar.disabled = false;
             }
         }
 
+        // CORREGIDO: La IA maneja su propio flujo de turnos
         function turnoIA() {
             if (estadoJuego.fase !== 'batalla') return;
             if (estadoJuego.jugadorActual !== 2) return;
+            if (estadoJuego.lanzamientosRestantes <= 0) {
+                pasarTurno();
+                return;
+            }
             
-            const coordenadasDisponibles = [];
+            const columnasDisponibles = [];
             for (let x = 0; x < DIMENSION_X; x++) {
                 for (let y = 0; y < DIMENSION_Y; y++) {
-                    for (let z = 0; z < DIMENSION_Z; z++) {
-                        const key = `${letras[x]},${y+1},L${z+1}`;
-                        if (!estadoJuego.coordenadasAtacadas.has(key)) {
-                            coordenadasDisponibles.push({ x, y, z, key });
-                        }
+                    const key = `${x},${y}`;
+                    const profundidad = estadoJuego.columnasReveladas[key] || 0;
+                    if (profundidad < DIMENSION_Z) {
+                        columnasDisponibles.push({ x, y, key, profundidad });
                     }
                 }
             }
             
-            if (coordenadasDisponibles.length === 0) return;
+            if (columnasDisponibles.length === 0) {
+                pasarTurno();
+                return;
+            }
             
-            const coordenadaIA = coordenadasDisponibles[
-                Math.floor(Math.random() * coordenadasDisponibles.length)
+            const columnaIA = columnasDisponibles[
+                Math.floor(Math.random() * columnasDisponibles.length)
             ];
             
-            valores.X.actual = coordenadaIA.x;
-            valores.X.esfera.textContent = valores.X.opciones[coordenadaIA.x];
-            valores.Y.actual = coordenadaIA.y;
-            valores.Y.esfera.textContent = valores.Y.opciones[coordenadaIA.y];
-            valores.Z.actual = coordenadaIA.z;
-            valores.Z.esfera.textContent = valores.Z.opciones[coordenadaIA.z];
+            valores.X.actual = columnaIA.x;
+            valores.X.esfera.textContent = valores.X.opciones[columnaIA.x];
+            valores.Z.actual = columnaIA.y;
+            valores.Z.esfera.textContent = valores.Z.opciones[columnaIA.y];
             
             setTimeout(() => {
-                ejecutarAtaque();
+                const impacto = lanzarBomba();
                 
-                if (estadoJuego.lanzamientosRestantes > 0 && estadoJuego.jugadorActual === 2) {
-                    setTimeout(() => turnoIA(), 1500);
+                if (verificarVictoria()) return;
+                
+                if (impacto && estadoJuego.lanzamientosRestantes > 0) {
+                    setTimeout(() => turnoIA(), 1800);
+                } else {
+                    setTimeout(() => pasarTurno(), 2000);
                 }
-            }, 1000);
+            }, 1200);
         }
 
         function verificarVictoria() {
@@ -1598,9 +1601,6 @@
             victoriaScreen.classList.add('visible');
         }
 
-        // ============================================
-        // INICIALIZACIÓN
-        // ============================================
         actualizarPanelFlota();
 
         const UMBRAL_ZOOM = 15;
