@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - Etiquetas Sutiles</title>
+    <title>Pecera Volatil 1 - Visibilidad por Jugador</title>
     <style>
         body { 
             margin: 0; 
@@ -501,7 +501,7 @@
             transition: opacity 0.3s;
         }
         
-        /* MODIFICADO: Etiqueta de propietario - SIN FONDO, OPACIDAD 85% */
+        /* CORREGIDO: Etiqueta de propietario 100% transparente */
         .label-propietario {
             color: #ffffff;
             font-family: 'Arial Black', sans-serif;
@@ -510,7 +510,10 @@
             text-shadow: 0 0 10px #000000, 0 0 5px #000000, 2px 2px 6px rgba(0,0,0,0.9);
             pointer-events: none;
             opacity: 0.85;
-            /* Sin background, sin border, sin padding */
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
         }
 
         #info {
@@ -673,7 +676,7 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        IA Adaptativa con Etiquetas Sutiles ✨
+        Visibilidad por Jugador Corregida 👁️
     </div>
     
     <div id="leyenda">
@@ -877,17 +880,11 @@
                 if (this.datos.partidasJugadas < 2) return;
                 
                 const columnasPreferidas = this.getColumnasPreferidasHumano();
-                const nivelesPreferidos = this.getNivelesPreferidosHumano();
                 
                 columnasPreferidas.forEach(key => {
                     if (mapaCalor.scores[key] !== undefined) {
                         mapaCalor.scores[key] *= 1.2;
                     }
-                });
-                
-                console.log('🧠 IA ajustó mapa de calor con aprendizaje:', {
-                    columnasPreferidas,
-                    nivelesPreferidos
                 });
             }
         }
@@ -901,7 +898,8 @@
                 1: { nombre: 'Humano', esIA: false, naves: [], navesHundidas: 0, eliminado: false },
                 2: { nombre: 'IA', esIA: true, naves: [], navesHundidas: 0, eliminado: false }
             },
-            columnasReveladas: {},
+            // CORREGIDO: Profundidad revelada por jugador
+            columnasReveladas: { 1: {}, 2: {} },
             mapaCalor: {
                 scores: {},
                 cubosVisuales: [],
@@ -1075,7 +1073,8 @@
                         propietario: null,
                         naveId: null,
                         materialNave: null,
-                        etiquetaPropietario: null
+                        etiquetaPropietario: null,
+                        reveladoPor: null // NUEVO: Track de quién reveló esta casilla
                     };
 
                     const div = document.createElement('div');
@@ -1281,6 +1280,7 @@
                     cubo.userData.propietario = null;
                     cubo.userData.naveId = null;
                     cubo.userData.materialNave = null;
+                    cubo.userData.reveladoPor = null;
                     if (cubo.userData.etiquetaPropietario) {
                         cubo.remove(cubo.userData.etiquetaPropietario);
                         cubo.userData.etiquetaPropietario = null;
@@ -1769,8 +1769,12 @@
             for (let xx = 0; xx < DIMENSION_X; xx++) {
                 for (let yy = 0; yy < DIMENSION_Y; yy++) {
                     const k = `${xx},${yy}`;
-                    const profundidad = estadoJuego.columnasReveladas[k] || 0;
-                    if (profundidad >= DIMENSION_Z) {
+                    // CORREGIDO: Verificar profundidad máxima de ambos jugadores
+                    const maxProfundidad = Math.max(
+                        estadoJuego.columnasReveladas[1][k] || 0,
+                        estadoJuego.columnasReveladas[2][k] || 0
+                    );
+                    if (maxProfundidad >= DIMENSION_Z) {
                         estadoJuego.mapaCalor.scores[k] = 0;
                     }
                 }
@@ -1846,7 +1850,10 @@
             if (orientacion === 'Z') {
                 const x = ultimo.x;
                 const y = ultimo.y;
-                const profRevelada = estadoJuego.columnasReveladas[key] || 0;
+                const profRevelada = Math.max(
+                    estadoJuego.columnasReveladas[1][key] || 0,
+                    estadoJuego.columnasReveladas[2][key] || 0
+                );
                 if (profRevelada < DIMENSION_Z) {
                     candidatos.push({ x, y });
                 }
@@ -1857,7 +1864,10 @@
                     const nx = ultimo.x + dx;
                     if (nx >= 0 && nx < DIMENSION_X) {
                         const adjKey = `${nx},${y}`;
-                        const profRevelada = estadoJuego.columnasReveladas[adjKey] || 0;
+                        const profRevelada = Math.max(
+                            estadoJuego.columnasReveladas[1][adjKey] || 0,
+                            estadoJuego.columnasReveladas[2][adjKey] || 0
+                        );
                         if (profRevelada <= z) {
                             candidatos.push({ x: nx, y: y });
                         }
@@ -1870,7 +1880,10 @@
                     const ny = ultimo.y + dy;
                     if (ny >= 0 && ny < DIMENSION_Y) {
                         const adjKey = `${x},${ny}`;
-                        const profRevelada = estadoJuego.columnasReveladas[adjKey] || 0;
+                        const profRevelada = Math.max(
+                            estadoJuego.columnasReveladas[1][adjKey] || 0,
+                            estadoJuego.columnasReveladas[2][adjKey] || 0
+                        );
                         if (profRevelada <= z) {
                             candidatos.push({ x: x, y: ny });
                         }
@@ -1892,6 +1905,20 @@
             });
             
             return mejor;
+        }
+
+        // NUEVO: Actualiza los materiales visuales según el jugador actual
+        function actualizarMateriales() {
+            const P = estadoJuego.jugadorActual;
+            cubos.forEach(cubo => {
+                if (cubo.userData.estado === 'revelado-vacio') {
+                    if (cubo.userData.reveladoPor === P) {
+                        cubo.material = materialReveladoVacio;
+                    } else {
+                        cubo.material = cubo.userData.materialOriginal;
+                    }
+                }
+            });
         }
 
         startBattleBtn.addEventListener('click', () => {
@@ -1928,6 +1955,7 @@
             btnAtacar.classList.add('visible');
             
             actualizarHUD();
+            actualizarMateriales(); // Asegurar estado visual correcto
             mostrarNotificacion('⚔️ ¡Que comience la batalla!', 2500);
         }
 
@@ -2036,10 +2064,12 @@
                 const resultado = lanzarBomba();
                 
                 if (resultado.impacto !== undefined) {
+                    const P = estadoJuego.jugadorActual;
+                    const currentDepth = estadoJuego.columnasReveladas[P][`${valores.X.actual},${valores.Z.actual}`] || 0;
                     estadoJuego.aprendizajeIA.registrarAtaqueHumano(
                         valores.X.actual,
                         valores.Z.actual,
-                        estadoJuego.columnasReveladas[`${valores.X.actual},${valores.Z.actual}`] - 1
+                        currentDepth - 1
                     );
                 }
                 
@@ -2056,11 +2086,14 @@
             if (estadoJuego.fase !== 'batalla') return { impacto: false };
             if (estadoJuego.lanzamientosRestantes <= 0) return { impacto: false };
             
+            const P = estadoJuego.jugadorActual;
+            if (!estadoJuego.columnasReveladas[P]) estadoJuego.columnasReveladas[P] = {};
+            
             const x = valores.X.actual;
             const y = valores.Z.actual;
             const columnaKey = `${x},${y}`;
             
-            const profundidadRevelada = estadoJuego.columnasReveladas[columnaKey] || 0;
+            const profundidadRevelada = estadoJuego.columnasReveladas[P][columnaKey] || 0;
             
             if (profundidadRevelada >= DIMENSION_Z) {
                 mostrarNotificacion('⚠️ Columna completamente revelada', 1500);
@@ -2068,7 +2101,7 @@
             }
             
             estadoJuego.lanzamientosRestantes--;
-            estadoJuego.estadisticas.ataques[estadoJuego.jugadorActual]++;
+            estadoJuego.estadisticas.ataques[P]++;
             
             let impacto = false;
             let nivelImpacto = -1;
@@ -2083,32 +2116,33 @@
                 
                 if (!cubo) continue;
                 
-                estadoJuego.columnasReveladas[columnaKey] = z + 1;
+                // CORREGIDO: Actualizar profundidad SOLO para el jugador actual
+                estadoJuego.columnasReveladas[P][columnaKey] = z + 1;
                 estadoJuego.estadisticas.nivelesAtacados[z + 1]++;
                 
                 if (cubo.userData.propietario !== null) {
-                    const propietario = cubo.userData.propietario;
-                    const naveId = cubo.userData.naveId;
-                    const nave = estadoJuego.jugadores[propietario].naves.find(n => n.id === naveId);
-                    
-                    if (propietario === estadoJuego.jugadorActual) {
+                    if (cubo.userData.propietario === P) {
+                        // INMUNIDAD PROPIA: marcar como revelado por este jugador y continuar
+                        cubo.userData.reveladoPor = P;
+                        cubo.userData.estado = 'revelado-vacio';
                         continue;
                     } else {
+                        // NAVE ENEMIGA: ¡Impacto!
                         if (cubo.userData.estado === 'ocupado') {
+                            const nave = estadoJuego.jugadores[cubo.userData.propietario].naves.find(n => n.id === cubo.userData.naveId);
                             nave.recibirImpacto();
                             impacto = true;
                             nivelImpacto = z + 1;
-                            naveImpactadaId = naveId;
+                            naveImpactadaId = cubo.userData.naveId;
                             
-                            estadoJuego.estadisticas.impactos[estadoJuego.jugadorActual]++;
+                            estadoJuego.estadisticas.impactos[P]++;
                             
-                            if (estadoJuego.jugadorActual === 2) {
+                            if (P === 2) {
                                 estadoJuego.aprendizajeIA.registrarImpactoIA(x, y, true);
                             }
                             
-                            // Crear etiqueta de propietario (SIN FONDO, opacidad 85%)
                             if (!cubo.userData.etiquetaPropietario) {
-                                const letraPropietario = propietario === 1 ? 'H' : 'I';
+                                const letraPropietario = cubo.userData.propietario === 1 ? 'H' : 'I';
                                 const divPropietario = document.createElement('div');
                                 divPropietario.className = 'label-propietario';
                                 divPropietario.textContent = letraPropietario;
@@ -2118,12 +2152,12 @@
                                 cubo.userData.etiquetaPropietario = etiquetaPropietario;
                             }
                             
-                            if (estadoJuego.jugadorActual === 2) {
-                                registrarImpactoIA(naveId, x, y, z);
+                            if (P === 2) {
+                                registrarImpactoIA(cubo.userData.naveId, x, y, z);
                             }
                             
                             if (nave.hundida) {
-                                estadoJuego.estadisticas.navesHundidas[estadoJuego.jugadorActual]++;
+                                estadoJuego.estadisticas.navesHundidas[P]++;
                                 cubo.material = materialHundido;
                                 cubo.userData.estado = 'hundido';
                                 mostrarNotificacion(`💀 ¡Nave hundida en L${nivelImpacto}!`, 2500);
@@ -2149,17 +2183,17 @@
                                 cubo.scale.set(1, 1, 1);
                             }, 250);
                         }
-                        break;
+                        break; // La bomba se detiene al impactar
                     }
                 } else {
-                    if (cubo.userData.estado === 'vacio') {
-                        cubo.material = materialReveladoVacio;
-                        cubo.userData.estado = 'revelado-vacio';
-                    }
+                    // Casilla vacía
+                    cubo.userData.reveladoPor = P;
+                    cubo.userData.estado = 'revelado-vacio';
                 }
             }
             
             actualizarMapaCalor(x, y, impacto);
+            actualizarMateriales(); // CORREGIDO: Aplicar visibilidad por jugador
             
             if (!impacto && nivelImpacto === -1) {
                 mostrarNotificacion(`💦 Agua - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
@@ -2179,6 +2213,7 @@
             estadoJuego.jugadorActual = estadoJuego.jugadorActual === 1 ? 2 : 1;
             estadoJuego.lanzamientosRestantes = 3;
             actualizarHUD();
+            actualizarMateriales(); // CORREGIDO: Actualizar visibilidad al cambiar de turno
             
             const jugadorActual = estadoJuego.jugadores[estadoJuego.jugadorActual];
             mostrarNotificacion(`🎯 Turno de ${jugadorActual.nombre}`, 1500);
@@ -2199,6 +2234,9 @@
                 pasarTurno();
                 return;
             }
+            
+            const P = 2;
+            if (!estadoJuego.columnasReveladas[P]) estadoJuego.columnasReveladas[P] = {};
             
             let objetivo = null;
             
@@ -2221,7 +2259,7 @@
                 for (let x = 0; x < DIMENSION_X; x++) {
                     for (let y = 0; y < DIMENSION_Y; y++) {
                         const key = `${x},${y}`;
-                        const profundidad = estadoJuego.columnasReveladas[key] || 0;
+                        const profundidad = estadoJuego.columnasReveladas[P][key] || 0;
                         if (profundidad >= DIMENSION_Z) continue;
                         
                         const score = estadoJuego.mapaCalor.scores[key] || 0;
@@ -2444,3 +2482,4 @@
     </script>
 </body>
 </html>
+
