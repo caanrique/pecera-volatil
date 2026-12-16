@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Pecera Volatil 1 - Turnos Corregidos</title>
+    <title>Pecera Volatil 1 - Etiquetas Sutiles</title>
     <style>
         body { 
             margin: 0; 
@@ -73,6 +73,34 @@
         .level-toggle:hover { transform: scale(1.2); }
         .level-toggle.hidden { opacity: 0.25; transform: scale(0.7); }
         
+        #toggle-mapa-calor {
+            position: absolute;
+            top: 90px;
+            right: 50px;
+            z-index: 10;
+        }
+        #btn-mapa-calor {
+            background: rgba(255, 100, 0, 0.7);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+        #btn-mapa-calor.visible { display: flex; }
+        #btn-mapa-calor:hover { background: rgba(255, 100, 0, 0.9); }
+        #btn-mapa-calor.activo {
+            background: rgba(255, 50, 0, 0.9);
+            border-color: #ffaa00;
+            box-shadow: 0 0 10px rgba(255, 100, 0, 0.6);
+        }
+        
         #hud-batalla {
             position: absolute;
             top: 10px;
@@ -120,6 +148,86 @@
             transform: scale(0.7);
             box-shadow: none;
         }
+        
+        #btn-equipos {
+            background: rgba(0, 102, 255, 0.7);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #btn-equipos:hover { background: rgba(0, 102, 255, 0.9); }
+        .flecha-dropdown {
+            transition: transform 0.3s;
+            font-size: 10px;
+        }
+        .flecha-dropdown.abierta { transform: rotate(180deg); }
+        
+        #panel-equipos {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 15;
+            min-width: 280px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        #panel-equipos.visible { display: flex; }
+        
+        .equipo-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 6px;
+            border-left: 4px solid;
+        }
+        .equipo-item.eliminado {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        .equipo-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .equipo-nombre {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .equipo-stats {
+            font-size: 11px;
+            color: #aaa;
+        }
+        .equipo-flota {
+            display: flex;
+            gap: 3px;
+        }
+        .flota-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: #00ff88;
+        }
+        .flota-dot.hundida { background: #555; }
+        .flota-dot.impactada { background: #ffaa00; }
         
         #jugadores-eliminados {
             font-size: 12px;
@@ -392,6 +500,18 @@
             pointer-events: none;
             transition: opacity 0.3s;
         }
+        
+        /* MODIFICADO: Etiqueta de propietario - SIN FONDO, OPACIDAD 85% */
+        .label-propietario {
+            color: #ffffff;
+            font-family: 'Arial Black', sans-serif;
+            font-size: 28px;
+            font-weight: 900;
+            text-shadow: 0 0 10px #000000, 0 0 5px #000000, 2px 2px 6px rgba(0,0,0,0.9);
+            pointer-events: none;
+            opacity: 0.85;
+            /* Sin background, sin border, sin padding */
+        }
 
         #info {
             position: absolute;
@@ -444,6 +564,12 @@
             text-align: center;
         }
         #notification.visible { opacity: 1; }
+        #notification.eliminacion {
+            background: rgba(255, 0, 0, 0.85);
+            font-size: 22px;
+            padding: 25px 40px;
+            border: 2px solid #ff6666;
+        }
         
         #status-indicator {
             position: absolute;
@@ -467,7 +593,7 @@
             position: absolute;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.85);
+            background: rgba(0, 0, 0, 0.92);
             display: none;
             justify-content: center;
             align-items: center;
@@ -475,19 +601,58 @@
             z-index: 200;
             color: white;
             text-align: center;
+            overflow-y: auto;
+            padding: 20px;
         }
         #victoria-screen.visible { display: flex; }
         #victoria-screen h1 {
             font-size: 48px;
-            margin: 0 0 20px 0;
+            margin: 0 0 10px 0;
             text-shadow: 0 0 20px currentColor;
         }
         #victoria-screen p {
             font-size: 20px;
-            margin: 10px 0;
+            margin: 5px 0;
         }
+        
+        #estadisticas {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            min-width: 320px;
+            max-width: 500px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        #estadisticas h2 {
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            color: #00ff88;
+        }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 14px;
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .stat-label { color: #aaa; }
+        .stat-value { font-weight: bold; color: white; }
+        .stat-section {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 2px solid rgba(255,255,255,0.2);
+        }
+        .stat-section h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #66b3ff;
+            text-align: left;
+        }
+        
         #victoria-screen button {
-            margin-top: 30px;
+            margin-top: 20px;
             padding: 15px 40px;
             background: #0066ff;
             color: white;
@@ -496,6 +661,11 @@
             font-size: 18px;
             font-weight: bold;
             cursor: pointer;
+            transition: all 0.2s;
+        }
+        #victoria-screen button:hover {
+            background: #0052cc;
+            transform: translateY(-2px);
         }
     </style>
 </head>
@@ -503,7 +673,7 @@
 
     <div id="info">
         🐠 <strong>Pecera Volatil 1</strong><br>
-        Ataques (X,Y) | Bomba cae por Z (vertical)
+        IA Adaptativa con Etiquetas Sutiles ✨
     </div>
     
     <div id="leyenda">
@@ -524,8 +694,20 @@
                 <div class="lanzamiento-dot" id="dot2"></div>
                 <div class="lanzamiento-dot" id="dot3"></div>
             </div>
+            <button id="btn-equipos">
+                <span>👥 Equipos</span>
+                <span class="flecha-dropdown" id="flecha-dropdown">▼</span>
+            </button>
         </div>
         <div id="jugadores-eliminados"></div>
+    </div>
+    
+    <div id="panel-equipos"></div>
+    
+    <div id="toggle-mapa-calor">
+        <button id="btn-mapa-calor">
+            <span>🔥 Mapa</span>
+        </button>
     </div>
 
     <div id="sphere-controls">
@@ -584,6 +766,7 @@
     <div id="victoria-screen">
         <h1 id="victoria-titulo">¡Victoria!</h1>
         <p id="victoria-mensaje">Has ganado la partida</p>
+        <div id="estadisticas"></div>
         <button onclick="location.reload()">🔄 Jugar de nuevo</button>
     </div>
 
@@ -610,6 +793,105 @@
             maxNavesPorNivel: 2
         };
 
+        class AprendizajeIA {
+            constructor() {
+                this.datos = this.cargarDatos();
+            }
+            
+            cargarDatos() {
+                const datosGuardados = localStorage.getItem('peceraVolatil_aprendizaje');
+                if (datosGuardados) {
+                    return JSON.parse(datosGuardados);
+                }
+                return {
+                    partidasJugadas: 0,
+                    victoriasIA: 0,
+                    victoriasHumano: 0,
+                    colocacionesPorNivel: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+                    colocacionesPorColumna: {},
+                    tamanosPreferidos: { 2: 0, 3: 0 },
+                    ataquesPorColumna: {},
+                    ataquesPorNivel: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+                    impactosPorColumna: {},
+                    precisionGlobal: 0
+                };
+            }
+            
+            guardarDatos() {
+                localStorage.setItem('peceraVolatil_aprendizaje', JSON.stringify(this.datos));
+            }
+            
+            registrarColocacionHumano(naves) {
+                naves.forEach(nave => {
+                    this.datos.colocacionesPorNivel[nave.nivel]++;
+                    nave.coordenadas.forEach(coord => {
+                        const key = `${coord.x},${coord.y}`;
+                        this.datos.colocacionesPorColumna[key] = (this.datos.colocacionesPorColumna[key] || 0) + 1;
+                    });
+                    this.datos.tamanosPreferidos[nave.tamaño]++;
+                });
+                this.guardarDatos();
+            }
+            
+            registrarAtaqueHumano(x, y, z) {
+                const key = `${x},${y}`;
+                this.datos.ataquesPorColumna[key] = (this.datos.ataquesPorColumna[key] || 0) + 1;
+                this.datos.ataquesPorNivel[z + 1]++;
+                this.guardarDatos();
+            }
+            
+            registrarImpactoIA(x, y, exito) {
+                const key = `${x},${y}`;
+                if (exito) {
+                    this.datos.impactosPorColumna[key] = (this.datos.impactosPorColumna[key] || 0) + 1;
+                }
+                this.guardarDatos();
+            }
+            
+            registrarFinPartida(ganador) {
+                this.datos.partidasJugadas++;
+                if (ganador === 2) {
+                    this.datos.victoriasIA++;
+                } else {
+                    this.datos.victoriasHumano++;
+                }
+                this.guardarDatos();
+            }
+            
+            getColumnasPreferidasHumano() {
+                const columnas = Object.entries(this.datos.colocacionesPorColumna)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 5)
+                    .map(([key]) => key);
+                return columnas;
+            }
+            
+            getNivelesPreferidosHumano() {
+                const niveles = Object.entries(this.datos.colocacionesPorNivel)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([nivel]) => parseInt(nivel));
+                return niveles;
+            }
+            
+            ajustarMapaCalorConAprendizaje(mapaCalor) {
+                if (this.datos.partidasJugadas < 2) return;
+                
+                const columnasPreferidas = this.getColumnasPreferidasHumano();
+                const nivelesPreferidos = this.getNivelesPreferidosHumano();
+                
+                columnasPreferidas.forEach(key => {
+                    if (mapaCalor.scores[key] !== undefined) {
+                        mapaCalor.scores[key] *= 1.2;
+                    }
+                });
+                
+                console.log('🧠 IA ajustó mapa de calor con aprendizaje:', {
+                    columnasPreferidas,
+                    nivelesPreferidos
+                });
+            }
+        }
+
         const estadoJuego = {
             fase: 'colocacion',
             jugadorActual: 1,
@@ -619,7 +901,25 @@
                 1: { nombre: 'Humano', esIA: false, naves: [], navesHundidas: 0, eliminado: false },
                 2: { nombre: 'IA', esIA: true, naves: [], navesHundidas: 0, eliminado: false }
             },
-            columnasReveladas: {}
+            columnasReveladas: {},
+            mapaCalor: {
+                scores: {},
+                cubosVisuales: [],
+                visible: true,
+                maxScore: 3.0,
+                factorDecaimiento: 0.7,
+                factorExplosion: 1.3
+            },
+            navesDetectadasIA: {},
+            aprendizajeIA: new AprendizajeIA(),
+            estadisticas: {
+                fechaInicio: null,
+                fechaFin: null,
+                ataques: { 1: 0, 2: 0 },
+                impactos: { 1: 0, 2: 0 },
+                navesHundidas: { 1: 0, 2: 0 },
+                nivelesAtacados: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }
+            }
         };
 
         class Nave {
@@ -711,10 +1011,10 @@
         const materialReveladoVacio = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
             transparent: true,
-            opacity: 0.45,
+            opacity: 0.55,
             roughness: 0.2,
             metalness: 0.0,
-            transmission: 0.3,
+            transmission: 0.2,
             thickness: 0.5
         });
 
@@ -724,6 +1024,16 @@
             opacity: 0.6,
             roughness: 0.8,
             metalness: 0.2
+        });
+
+        const materialNaveOculta = new THREE.MeshPhysicalMaterial({
+            color: 0x888888,
+            transparent: true,
+            opacity: 0.7,
+            roughness: 0.4,
+            metalness: 0.2,
+            transmission: 0.1,
+            thickness: 0.5
         });
 
         const materialPreview = new THREE.MeshPhysicalMaterial({
@@ -764,7 +1074,8 @@
                         z: z,
                         propietario: null,
                         naveId: null,
-                        materialNave: null
+                        materialNave: null,
+                        etiquetaPropietario: null
                     };
 
                     const div = document.createElement('div');
@@ -970,6 +1281,10 @@
                     cubo.userData.propietario = null;
                     cubo.userData.naveId = null;
                     cubo.userData.materialNave = null;
+                    if (cubo.userData.etiquetaPropietario) {
+                        cubo.remove(cubo.userData.etiquetaPropietario);
+                        cubo.userData.etiquetaPropietario = null;
+                    }
                 }
             });
             
@@ -1026,6 +1341,8 @@
             limpiarPreview();
             statusIndicator.classList.remove('visible');
             
+            estadoJuego.aprendizajeIA.registrarColocacionHumano(estadoJuego.jugadores[1].naves);
+            
             colocarNavesIA();
             
             startBattleBtn.classList.add('visible');
@@ -1050,12 +1367,14 @@
             });
         });
 
-        function mostrarNotificacion(mensaje, duracion = 2000) {
+        function mostrarNotificacion(mensaje, duracion = 2000, esEliminacion = false) {
             const notification = document.getElementById('notification');
             notification.textContent = mensaje;
+            notification.classList.toggle('eliminacion', esEliminacion);
             notification.classList.add('visible');
             setTimeout(() => {
                 notification.classList.remove('visible');
+                notification.classList.remove('eliminacion');
             }, duracion);
         }
 
@@ -1318,6 +1637,263 @@
             }
         }
 
+        function inicializarMapaCalor() {
+            estadoJuego.mapaCalor.scores = {};
+            for (let x = 0; x < DIMENSION_X; x++) {
+                for (let y = 0; y < DIMENSION_Y; y++) {
+                    estadoJuego.mapaCalor.scores[`${x},${y}`] = 1.0;
+                }
+            }
+            
+            estadoJuego.aprendizajeIA.ajustarMapaCalorConAprendizaje(estadoJuego.mapaCalor);
+            
+            crearCubosMapaCalor();
+            renderizarMapaCalor();
+        }
+        
+        function crearCubosMapaCalor() {
+            estadoJuego.mapaCalor.cubosVisuales.forEach(c => scene.remove(c));
+            estadoJuego.mapaCalor.cubosVisuales = [];
+            
+            const alturaTotal = (DIMENSION_Z - 1) * espaciado;
+            const geometriaColumna = new THREE.BoxGeometry(0.9, alturaTotal + 0.9, 0.9);
+            
+            for (let x = 0; x < DIMENSION_X; x++) {
+                for (let y = 0; y < DIMENSION_Y; y++) {
+                    const materialColumna = new THREE.MeshPhysicalMaterial({
+                        color: 0xff0000,
+                        transparent: true,
+                        opacity: 0.0,
+                        roughness: 0.5,
+                        metalness: 0.0,
+                        depthWrite: false,
+                        side: THREE.DoubleSide
+                    });
+                    
+                    const cuboColumna = new THREE.Mesh(geometriaColumna, materialColumna);
+                    
+                    cuboColumna.position.set(
+                        x * espaciado - offsetX,
+                        0,
+                        y * espaciado - offsetZ
+                    );
+                    
+                    cuboColumna.userData = {
+                        x: x,
+                        y: y,
+                        esMapaCalor: true
+                    };
+                    
+                    cuboColumna.renderOrder = -1;
+                    scene.add(cuboColumna);
+                    estadoJuego.mapaCalor.cubosVisuales.push(cuboColumna);
+                }
+            }
+        }
+        
+        function obtenerColorScore(score) {
+            const normalizado = Math.min(score / estadoJuego.mapaCalor.maxScore, 1.0);
+            
+            let r, g, b;
+            
+            if (normalizado < 0.5) {
+                const t = normalizado * 2;
+                r = Math.floor(0 + t * 255);
+                g = Math.floor(100 + t * 155);
+                b = Math.floor(255 - t * 255);
+            } else {
+                const t = (normalizado - 0.5) * 2;
+                r = 255;
+                g = Math.floor(255 - t * 155);
+                b = 0;
+            }
+            
+            return (r << 16) | (g << 8) | b;
+        }
+        
+        function renderizarMapaCalor() {
+            if (!estadoJuego.mapaCalor.visible) {
+                estadoJuego.mapaCalor.cubosVisuales.forEach(c => {
+                    c.visible = false;
+                });
+                return;
+            }
+            
+            estadoJuego.mapaCalor.cubosVisuales.forEach(cubo => {
+                const key = `${cubo.userData.x},${cubo.userData.y}`;
+                const score = estadoJuego.mapaCalor.scores[key] || 0;
+                
+                if (score <= 0.01) {
+                    cubo.visible = false;
+                    return;
+                }
+                
+                cubo.visible = true;
+                const color = obtenerColorScore(score);
+                cubo.material.color.setHex(color);
+                
+                const normalizado = Math.min(score / estadoJuego.mapaCalor.maxScore, 1.0);
+                cubo.material.opacity = 0.1 + normalizado * 0.4;
+            });
+        }
+        
+        function actualizarMapaCalor(x, y, impacto) {
+            const key = `${x},${y}`;
+            
+            if (impacto) {
+                estadoJuego.mapaCalor.scores[key] = 0;
+                
+                const adyacentes = [
+                    { x: x - 1, y: y },
+                    { x: x + 1, y: y },
+                    { x: x, y: y - 1 },
+                    { x: x, y: y + 1 }
+                ];
+                
+                adyacentes.forEach(adj => {
+                    if (adj.x >= 0 && adj.x < DIMENSION_X && 
+                        adj.y >= 0 && adj.y < DIMENSION_Y) {
+                        const adjKey = `${adj.x},${adj.y}`;
+                        const scoreActual = estadoJuego.mapaCalor.scores[adjKey] || 0;
+                        estadoJuego.mapaCalor.scores[adjKey] = Math.min(
+                            scoreActual * estadoJuego.mapaCalor.factorExplosion,
+                            estadoJuego.mapaCalor.maxScore
+                        );
+                    }
+                });
+            } else {
+                const scoreActual = estadoJuego.mapaCalor.scores[key] || 0;
+                estadoJuego.mapaCalor.scores[key] = scoreActual * estadoJuego.mapaCalor.factorDecaimiento;
+            }
+            
+            for (let xx = 0; xx < DIMENSION_X; xx++) {
+                for (let yy = 0; yy < DIMENSION_Y; yy++) {
+                    const k = `${xx},${yy}`;
+                    const profundidad = estadoJuego.columnasReveladas[k] || 0;
+                    if (profundidad >= DIMENSION_Z) {
+                        estadoJuego.mapaCalor.scores[k] = 0;
+                    }
+                }
+            }
+            
+            renderizarMapaCalor();
+        }
+        
+        const btnMapaCalor = document.getElementById('btn-mapa-calor');
+        btnMapaCalor.addEventListener('click', () => {
+            estadoJuego.mapaCalor.visible = !estadoJuego.mapaCalor.visible;
+            btnMapaCalor.classList.toggle('activo', estadoJuego.mapaCalor.visible);
+            renderizarMapaCalor();
+        });
+
+        function registrarImpactoIA(naveId, x, y, z) {
+            const key = `${x},${y}`;
+            
+            if (!estadoJuego.navesDetectadasIA[key]) {
+                estadoJuego.navesDetectadasIA[key] = {
+                    impactos: [],
+                    orientacion: null
+                };
+            }
+            
+            const naveData = estadoJuego.navesDetectadasIA[key];
+            
+            const yaExiste = naveData.impactos.some(imp => 
+                imp.x === x && imp.y === y && imp.z === z
+            );
+            
+            if (!yaExiste) {
+                naveData.impactos.push({ x, y, z });
+                
+                if (naveData.impactos.length >= 2 && !naveData.orientacion) {
+                    naveData.orientacion = deducirOrientacion(naveData.impactos);
+                    if (naveData.orientacion) {
+                        console.log(`🤖 IA detectó orientación ${naveData.orientacion} en columna (${x},${y})`);
+                    }
+                }
+            }
+        }
+        
+        function deducirOrientacion(impactos) {
+            if (impactos.length < 2) return null;
+            
+            const mismaXY = impactos.every(imp => 
+                imp.x === impactos[0].x && imp.y === impactos[0].y
+            );
+            if (mismaXY) return 'Z';
+            
+            const mismaYZ = impactos.every(imp => 
+                imp.y === impactos[0].y && imp.z === impactos[0].z
+            );
+            if (mismaYZ) return 'X';
+            
+            const mismaXZ = impactos.every(imp => 
+                imp.x === impactos[0].x && imp.z === impactos[0].z
+            );
+            if (mismaXZ) return 'Y';
+            
+            return null;
+        }
+        
+        function obtenerSiguienteAtaqueOrientado(key, naveData) {
+            if (!naveData || !naveData.orientacion) return null;
+            
+            const { impactos, orientacion } = naveData;
+            const ultimo = impactos[impactos.length - 1];
+            
+            const candidatos = [];
+            
+            if (orientacion === 'Z') {
+                const x = ultimo.x;
+                const y = ultimo.y;
+                const profRevelada = estadoJuego.columnasReveladas[key] || 0;
+                if (profRevelada < DIMENSION_Z) {
+                    candidatos.push({ x, y });
+                }
+            } else if (orientacion === 'X') {
+                const z = ultimo.z;
+                const y = ultimo.y;
+                for (let dx of [-1, 1]) {
+                    const nx = ultimo.x + dx;
+                    if (nx >= 0 && nx < DIMENSION_X) {
+                        const adjKey = `${nx},${y}`;
+                        const profRevelada = estadoJuego.columnasReveladas[adjKey] || 0;
+                        if (profRevelada <= z) {
+                            candidatos.push({ x: nx, y: y });
+                        }
+                    }
+                }
+            } else if (orientacion === 'Y') {
+                const z = ultimo.z;
+                const x = ultimo.x;
+                for (let dy of [-1, 1]) {
+                    const ny = ultimo.y + dy;
+                    if (ny >= 0 && ny < DIMENSION_Y) {
+                        const adjKey = `${x},${ny}`;
+                        const profRevelada = estadoJuego.columnasReveladas[adjKey] || 0;
+                        if (profRevelada <= z) {
+                            candidatos.push({ x: x, y: ny });
+                        }
+                    }
+                }
+            }
+            
+            if (candidatos.length === 0) return null;
+            
+            let mejor = null;
+            let mejorScore = -1;
+            
+            candidatos.forEach(c => {
+                const score = estadoJuego.mapaCalor.scores[`${c.x},${c.y}`] || 0;
+                if (score > mejorScore) {
+                    mejorScore = score;
+                    mejor = c;
+                }
+            });
+            
+            return mejor;
+        }
+
         startBattleBtn.addEventListener('click', () => {
             iniciarBatalla();
         });
@@ -1326,6 +1902,8 @@
             estadoJuego.fase = 'batalla';
             estadoJuego.jugadorActual = 1;
             estadoJuego.lanzamientosRestantes = 3;
+            estadoJuego.estadisticas.fechaInicio = new Date();
+            estadoJuego.navesDetectadasIA = {};
             
             startBattleBtn.classList.remove('visible');
             btnColocarNave.classList.remove('visible');
@@ -1340,6 +1918,11 @@
             valores.Z.esfera.textContent = '1';
             
             ocultarNavesEnemigas();
+            ocultarNavesPropias();
+            
+            inicializarMapaCalor();
+            btnMapaCalor.classList.add('visible');
+            btnMapaCalor.classList.add('activo');
             
             hudBatalla.classList.add('visible');
             btnAtacar.classList.add('visible');
@@ -1352,6 +1935,14 @@
             cubos.forEach(cubo => {
                 if (cubo.userData.propietario === 2 && cubo.userData.estado === 'ocupado') {
                     cubo.material = cubo.userData.materialOriginal;
+                }
+            });
+        }
+
+        function ocultarNavesPropias() {
+            cubos.forEach(cubo => {
+                if (cubo.userData.propietario === 1 && cubo.userData.estado === 'ocupado') {
+                    cubo.material = materialNaveOculta;
                 }
             });
         }
@@ -1373,10 +1964,6 @@
             const eliminados = [];
             for (let id of [1, 2]) {
                 const j = estadoJuego.jugadores[id];
-                const todasHundidas = j.naves.length > 0 && j.naves.every(n => n.hundida);
-                if (todasHundidas && !j.eliminado) {
-                    j.eliminado = true;
-                }
                 if (j.eliminado) {
                     eliminados.push(`💀 ${j.nombre}`);
                 }
@@ -1386,14 +1973,77 @@
             divEliminados.textContent = eliminados.length > 0 
                 ? `Eliminados: ${eliminados.join(' | ')}` 
                 : '';
+            
+            if (document.getElementById('panel-equipos').classList.contains('visible')) {
+                actualizarPanelEquipos();
+            }
         }
 
-        // CORREGIDO: El humano controla cuándo pasar turno
+        const btnEquipos = document.getElementById('btn-equipos');
+        const panelEquipos = document.getElementById('panel-equipos');
+        const flechaDropdown = document.getElementById('flecha-dropdown');
+
+        btnEquipos.addEventListener('click', () => {
+            panelEquipos.classList.toggle('visible');
+            flechaDropdown.classList.toggle('abierta');
+            if (panelEquipos.classList.contains('visible')) {
+                actualizarPanelEquipos();
+            }
+        });
+
+        function actualizarPanelEquipos() {
+            panelEquipos.innerHTML = '';
+            
+            for (let id of [1, 2]) {
+                const jugador = estadoJuego.jugadores[id];
+                const item = document.createElement('div');
+                item.className = 'equipo-item';
+                if (jugador.eliminado) item.classList.add('eliminado');
+                
+                const colorBorde = id === 1 ? '#00ff88' : '#ff6666';
+                item.style.borderLeftColor = colorBorde;
+                
+                const totalNaves = jugador.naves.length;
+                const navesHundidas = jugador.naves.filter(n => n.hundida).length;
+                const navesImpactadas = jugador.naves.filter(n => n.casillasImpactadas > 0 && !n.hundida).length;
+                const navesIntactas = totalNaves - navesHundidas - navesImpactadas;
+                
+                let flotaHTML = '<div class="equipo-flota">';
+                jugador.naves.forEach(nave => {
+                    let clase = '';
+                    if (nave.hundida) clase = 'hundida';
+                    else if (nave.casillasImpactadas > 0) clase = 'impactada';
+                    flotaHTML += `<div class="flota-dot ${clase}" title="${nave.tamaño}c - ${nombresNivel[nave.nivel-1]}"></div>`;
+                });
+                flotaHTML += '</div>';
+                
+                item.innerHTML = `
+                    <div class="equipo-info">
+                        <div class="equipo-nombre">${id === 1 ? '👤' : '🤖'} ${jugador.nombre}</div>
+                        <div class="equipo-stats">
+                            Intactas: ${navesIntactas} | Impactadas: ${navesImpactadas} | Hundidas: ${navesHundidas}
+                        </div>
+                    </div>
+                    ${flotaHTML}
+                `;
+                
+                panelEquipos.appendChild(item);
+            }
+        }
+
         btnAtacar.addEventListener('click', () => {
             if (estadoJuego.fase === 'batalla' && estadoJuego.jugadorActual === 1) {
-                const impacto = lanzarBomba();
+                const resultado = lanzarBomba();
                 
-                if (!impacto || estadoJuego.lanzamientosRestantes <= 0) {
+                if (resultado.impacto !== undefined) {
+                    estadoJuego.aprendizajeIA.registrarAtaqueHumano(
+                        valores.X.actual,
+                        valores.Z.actual,
+                        estadoJuego.columnasReveladas[`${valores.X.actual},${valores.Z.actual}`] - 1
+                    );
+                }
+                
+                if (!resultado.impacto || estadoJuego.lanzamientosRestantes <= 0) {
                     btnAtacar.disabled = true;
                     setTimeout(() => {
                         pasarTurno();
@@ -1402,10 +2052,9 @@
             }
         });
 
-        // CORREGIDO: lanzarBomba() solo ejecuta el lanzamiento y retorna si hubo impacto
         function lanzarBomba() {
-            if (estadoJuego.fase !== 'batalla') return false;
-            if (estadoJuego.lanzamientosRestantes <= 0) return false;
+            if (estadoJuego.fase !== 'batalla') return { impacto: false };
+            if (estadoJuego.lanzamientosRestantes <= 0) return { impacto: false };
             
             const x = valores.X.actual;
             const y = valores.Z.actual;
@@ -1415,13 +2064,15 @@
             
             if (profundidadRevelada >= DIMENSION_Z) {
                 mostrarNotificacion('⚠️ Columna completamente revelada', 1500);
-                return false;
+                return { impacto: false };
             }
             
             estadoJuego.lanzamientosRestantes--;
+            estadoJuego.estadisticas.ataques[estadoJuego.jugadorActual]++;
             
             let impacto = false;
             let nivelImpacto = -1;
+            let naveImpactadaId = null;
             
             for (let z = profundidadRevelada; z < DIMENSION_Z; z++) {
                 const cubo = cubos.find(c => 
@@ -1433,6 +2084,7 @@
                 if (!cubo) continue;
                 
                 estadoJuego.columnasReveladas[columnaKey] = z + 1;
+                estadoJuego.estadisticas.nivelesAtacados[z + 1]++;
                 
                 if (cubo.userData.propietario !== null) {
                     const propietario = cubo.userData.propietario;
@@ -1440,19 +2092,38 @@
                     const nave = estadoJuego.jugadores[propietario].naves.find(n => n.id === naveId);
                     
                     if (propietario === estadoJuego.jugadorActual) {
-                        if (cubo.userData.estado === 'ocupado') {
-                            cubo.material = materialReveladoVacio;
-                            cubo.userData.estado = 'revelado-vacio';
-                        }
-                        nivelImpacto = z + 1;
-                        break;
+                        continue;
                     } else {
                         if (cubo.userData.estado === 'ocupado') {
                             nave.recibirImpacto();
                             impacto = true;
                             nivelImpacto = z + 1;
+                            naveImpactadaId = naveId;
+                            
+                            estadoJuego.estadisticas.impactos[estadoJuego.jugadorActual]++;
+                            
+                            if (estadoJuego.jugadorActual === 2) {
+                                estadoJuego.aprendizajeIA.registrarImpactoIA(x, y, true);
+                            }
+                            
+                            // Crear etiqueta de propietario (SIN FONDO, opacidad 85%)
+                            if (!cubo.userData.etiquetaPropietario) {
+                                const letraPropietario = propietario === 1 ? 'H' : 'I';
+                                const divPropietario = document.createElement('div');
+                                divPropietario.className = 'label-propietario';
+                                divPropietario.textContent = letraPropietario;
+                                const etiquetaPropietario = new CSS2DObject(divPropietario);
+                                etiquetaPropietario.position.set(0, 0, 0);
+                                cubo.add(etiquetaPropietario);
+                                cubo.userData.etiquetaPropietario = etiquetaPropietario;
+                            }
+                            
+                            if (estadoJuego.jugadorActual === 2) {
+                                registrarImpactoIA(naveId, x, y, z);
+                            }
                             
                             if (nave.hundida) {
+                                estadoJuego.estadisticas.navesHundidas[estadoJuego.jugadorActual]++;
                                 cubo.material = materialHundido;
                                 cubo.userData.estado = 'hundido';
                                 mostrarNotificacion(`💀 ¡Nave hundida en L${nivelImpacto}!`, 2500);
@@ -1488,18 +2159,20 @@
                 }
             }
             
+            actualizarMapaCalor(x, y, impacto);
+            
             if (!impacto && nivelImpacto === -1) {
                 mostrarNotificacion(`💦 Agua - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
             } else if (!impacto) {
-                mostrarNotificacion(`💦 Agua (L${nivelImpacto}) - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
+                mostrarNotificacion(`💦 Agua - Quedan ${estadoJuego.lanzamientosRestantes}`, 1500);
             }
             
             actualizarHUD();
             actualizarPanelFlota();
             
-            if (verificarVictoria()) return false;
+            if (verificarVictoria()) return { impacto: false };
             
-            return impacto;
+            return { impacto, naveImpactadaId };
         }
 
         function pasarTurno() {
@@ -1519,7 +2192,6 @@
             }
         }
 
-        // CORREGIDO: La IA maneja su propio flujo de turnos
         function turnoIA() {
             if (estadoJuego.fase !== 'batalla') return;
             if (estadoJuego.jugadorActual !== 2) return;
@@ -1528,37 +2200,66 @@
                 return;
             }
             
-            const columnasDisponibles = [];
-            for (let x = 0; x < DIMENSION_X; x++) {
-                for (let y = 0; y < DIMENSION_Y; y++) {
-                    const key = `${x},${y}`;
-                    const profundidad = estadoJuego.columnasReveladas[key] || 0;
-                    if (profundidad < DIMENSION_Z) {
-                        columnasDisponibles.push({ x, y, key, profundidad });
+            let objetivo = null;
+            
+            for (let key in estadoJuego.navesDetectadasIA) {
+                const naveData = estadoJuego.navesDetectadasIA[key];
+                if (naveData.orientacion) {
+                    objetivo = obtenerSiguienteAtaqueOrientado(key, naveData);
+                    if (objetivo) {
+                        console.log(`🤖 IA siguiendo orientación ${naveData.orientacion} en columna ${key}`);
+                        break;
                     }
                 }
             }
             
-            if (columnasDisponibles.length === 0) {
+            if (!objetivo) {
+                let mejorColumna = null;
+                let mejorScore = -1;
+                const columnasEmpate = [];
+                
+                for (let x = 0; x < DIMENSION_X; x++) {
+                    for (let y = 0; y < DIMENSION_Y; y++) {
+                        const key = `${x},${y}`;
+                        const profundidad = estadoJuego.columnasReveladas[key] || 0;
+                        if (profundidad >= DIMENSION_Z) continue;
+                        
+                        const score = estadoJuego.mapaCalor.scores[key] || 0;
+                        
+                        if (score > mejorScore) {
+                            mejorScore = score;
+                            mejorColumna = { x, y, key };
+                            columnasEmpate.length = 0;
+                            columnasEmpate.push({ x, y, key });
+                        } else if (Math.abs(score - mejorScore) < 0.01) {
+                            columnasEmpate.push({ x, y, key });
+                        }
+                    }
+                }
+                
+                if (columnasEmpate.length > 1) {
+                    mejorColumna = columnasEmpate[Math.floor(Math.random() * columnasEmpate.length)];
+                }
+                
+                objetivo = mejorColumna;
+            }
+            
+            if (!objetivo) {
                 pasarTurno();
                 return;
             }
             
-            const columnaIA = columnasDisponibles[
-                Math.floor(Math.random() * columnasDisponibles.length)
-            ];
-            
-            valores.X.actual = columnaIA.x;
-            valores.X.esfera.textContent = valores.X.opciones[columnaIA.x];
-            valores.Z.actual = columnaIA.y;
-            valores.Z.esfera.textContent = valores.Z.opciones[columnaIA.y];
+            valores.X.actual = objetivo.x;
+            valores.X.esfera.textContent = valores.X.opciones[objetivo.x];
+            valores.Z.actual = objetivo.y;
+            valores.Z.esfera.textContent = valores.Z.opciones[objetivo.y];
             
             setTimeout(() => {
-                const impacto = lanzarBomba();
+                const resultado = lanzarBomba();
                 
                 if (verificarVictoria()) return;
                 
-                if (impacto && estadoJuego.lanzamientosRestantes > 0) {
+                if (resultado.impacto && estadoJuego.lanzamientosRestantes > 0) {
                     setTimeout(() => turnoIA(), 1800);
                 } else {
                     setTimeout(() => pasarTurno(), 2000);
@@ -1572,21 +2273,38 @@
                 const todasHundidas = jugador.naves.length > 0 && 
                     jugador.naves.every(n => n.hundida);
                 
-                if (todasHundidas) {
-                    const ganador = idJugador === 1 ? 2 : 1;
-                    mostrarVictoria(ganador);
-                    return true;
+                if (todasHundidas && !jugador.eliminado) {
+                    jugador.eliminado = true;
+                    
+                    const jugadoresActivos = Object.values(estadoJuego.jugadores).filter(j => !j.eliminado);
+                    if (jugadoresActivos.length > 1) {
+                        mostrarNotificacion(`💀 ${jugador.nombre} ha sido ELIMINADO`, 3000, true);
+                    }
                 }
+            }
+            
+            const jugadoresActivos = Object.values(estadoJuego.jugadores).filter(j => !j.eliminado);
+            if (jugadoresActivos.length === 1) {
+                const ganador = jugadoresActivos[0];
+                const idGanador = Object.keys(estadoJuego.jugadores).find(
+                    id => estadoJuego.jugadores[id] === ganador
+                );
+                mostrarVictoria(parseInt(idGanador));
+                return true;
             }
             return false;
         }
 
         function mostrarVictoria(idGanador) {
             estadoJuego.fase = 'terminado';
+            estadoJuego.estadisticas.fechaFin = new Date();
+            
+            estadoJuego.aprendizajeIA.registrarFinPartida(idGanador);
             
             const victoriaScreen = document.getElementById('victoria-screen');
             const titulo = document.getElementById('victoria-titulo');
             const mensaje = document.getElementById('victoria-mensaje');
+            const estadisticasDiv = document.getElementById('estadisticas');
             
             if (idGanador === 1) {
                 titulo.textContent = '🏆 ¡VICTORIA!';
@@ -1597,6 +2315,97 @@
                 titulo.style.color = '#ff3333';
                 mensaje.textContent = 'La IA ha ganado esta vez';
             }
+            
+            const stats = estadoJuego.estadisticas;
+            const duracionMs = stats.fechaFin - stats.fechaInicio;
+            const duracionMin = Math.floor(duracionMs / 60000);
+            const duracionSeg = Math.floor((duracionMs % 60000) / 1000);
+            
+            const precisionHumano = stats.ataques[1] > 0 
+                ? Math.round((stats.impactos[1] / stats.ataques[1]) * 100) 
+                : 0;
+            const precisionIA = stats.ataques[2] > 0 
+                ? Math.round((stats.impactos[2] / stats.ataques[2]) * 100) 
+                : 0;
+            
+            let nivelMasAtacado = 1;
+            let maxAtaques = 0;
+            for (let nivel = 1; nivel <= 6; nivel++) {
+                if (stats.nivelesAtacados[nivel] > maxAtaques) {
+                    maxAtaques = stats.nivelesAtacados[nivel];
+                    nivelMasAtacado = nivel;
+                }
+            }
+            
+            const aprendizaje = estadoJuego.aprendizajeIA.datos;
+            
+            estadisticasDiv.innerHTML = `
+                <h2>📊 Estadísticas de la Partida</h2>
+                <div class="stat-row">
+                    <span class="stat-label">⏱️ Duración:</span>
+                    <span class="stat-value">${duracionMin}m ${duracionSeg}s</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🎯 Nivel más atacado:</span>
+                    <span class="stat-value">L${nivelMasAtacado} (${nombresNivel[nivelMasAtacado-1]})</span>
+                </div>
+                
+                <div class="stat-section">
+                    <h3>👤 Humano</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Bombas lanzadas:</span>
+                        <span class="stat-value">${stats.ataques[1]}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Impactos:</span>
+                        <span class="stat-value">${stats.impactos[1]}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Precisión:</span>
+                        <span class="stat-value">${precisionHumano}%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Naves hundidas:</span>
+                        <span class="stat-value">${stats.navesHundidas[1]}</span>
+                    </div>
+                </div>
+                
+                <div class="stat-section">
+                    <h3>🤖 IA</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Bombas lanzadas:</span>
+                        <span class="stat-value">${stats.ataques[2]}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Impactos:</span>
+                        <span class="stat-value">${stats.impactos[2]}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Precisión:</span>
+                        <span class="stat-value">${precisionIA}%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Naves hundidas:</span>
+                        <span class="stat-value">${stats.navesHundidas[2]}</span>
+                    </div>
+                </div>
+                
+                <div class="stat-section">
+                    <h3>🧠 Aprendizaje de la IA</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Partidas jugadas:</span>
+                        <span class="stat-value">${aprendizaje.partidasJugadas}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Victorias IA:</span>
+                        <span class="stat-value">${aprendizaje.victoriasIA}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Victorias Humano:</span>
+                        <span class="stat-value">${aprendizaje.victoriasHumano}</span>
+                    </div>
+                </div>
+            `;
             
             victoriaScreen.classList.add('visible');
         }
@@ -1622,6 +2431,9 @@
             cubos.forEach(cubo => {
                 if (cubo.userData.etiqueta) {
                     cubo.userData.etiqueta.visible = mostrarEtiquetas && cubo.visible;
+                }
+                if (cubo.userData.etiquetaPropietario) {
+                    cubo.userData.etiquetaPropietario.visible = cubo.visible;
                 }
             });
             
